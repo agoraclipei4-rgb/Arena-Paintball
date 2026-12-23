@@ -734,6 +734,22 @@ $('hd').onclick=()=>{HE=false;document.body.classList.remove('edit');$('hp').sty
 const UCOL=['#111114','#1f4fd8','#c4262b','#2e7d32','#e07a10','#6a3fb5','#6b7078'];
 const PV={pos:new T.Vector3(0,0,0),yaw:0,M:MODELS[0],uni:uniColor,o:null};
 function pvBuild(){PV.M=MODELS[sel];PV.uni=uniColor;spawn(PV,TC[0]);PV.o.g.visible=!running&&!ending}
+/* ===== Animacao idle do operador no lobby ===== */
+function animateLobbyCharacter(){
+ if(!PV.o||!PV.o.g.visible||running||ending)return;
+ const q=t,up=PV.o.up;
+ /* respiracao suave, pequena mudanca de postura e movimento do marcador */
+ up.position.y=.018+Math.sin(q*1.65)*.012;
+ up.rotation.x=.018+Math.sin(q*1.15)*.018;
+ up.rotation.z=Math.sin(q*.72)*.014;
+ PV.o.g.rotation.y=PV.yaw+Math.sin(q*.42)*.045;
+ PV.o.mk.rotation.x=Math.sin(q*1.35)*.025;
+ PV.o.mk.rotation.z=Math.sin(q*.8)*.012;
+ PV.o.arms.forEach((a,i)=>{
+  a.sh.rotation.x=Math.sin(q*1.35+i*.35)*.012;
+  a.el.rotation.x=-.12+Math.sin(q*1.1+i*.4)*.012;
+ });
+}
 let lobbySceneActive=null,lobbySceneVisibility=new Map();
 const arenaBackground=S.background,arenaFog=S.fog;
 function setLobbyScene(active){
@@ -793,7 +809,7 @@ $('cx').style.display='none';
 
 let last=performance.now();
 (function loop(n){requestAnimationFrame(loop);setLobbyScene(!running&&!ending);const dt=Math.min((n-last)/1000,.05);last=n;t+=dt;
- if(running){const sc=slowT>0?.3+.7*Math.pow(1-slowT/.45,2):1;slowT-=dt;update(dt*sc)}else if(ending&&P.o){endAnim(dt);const a=t*.5;cam.position.set(P.pos.x+Math.sin(a)*4.5,2.1,P.pos.z+Math.cos(a)*4.5);cam.lookAt(P.pos.x,1.1,P.pos.z)}else if(PV.o){PV.o.g.visible=true;const c=PV.pos;cam.position.set(c.x,2.35,c.z+6.2);cam.lookAt(c.x,1.05,c.z)}else{cam.position.set(0,13,34);cam.lookAt(0,1,0)}
+ if(running){const sc=slowT>0?.3+.7*Math.pow(1-slowT/.45,2):1;slowT-=dt;update(dt*sc)}else if(ending&&P.o){endAnim(dt);const a=t*.5;cam.position.set(P.pos.x+Math.sin(a)*4.5,2.1,P.pos.z+Math.cos(a)*4.5);cam.lookAt(P.pos.x,1.1,P.pos.z)}else if(PV.o){PV.o.g.visible=true;animateLobbyCharacter();const c=PV.pos;cam.position.set(c.x,2.35,c.z+6.2);cam.lookAt(c.x,1.05,c.z)}else{cam.position.set(0,13,34);cam.lookAt(0,1,0)}
  R.render(S,cam)})(last);
 /* ===== Duas etapas de carregamento antes do lobby ===== */
 (function(){
