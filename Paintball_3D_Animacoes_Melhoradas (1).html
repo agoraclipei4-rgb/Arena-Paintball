@@ -505,6 +505,47 @@ function makeChar(col,M,uni){const g=new T.Group(),up=new T.Group();g.rotation.o
    sg(CY(.09,.08,.29,12),1,[0,-.4,0]),sg(BX(.155,.1,.32),1,[0,-.525,.075]),sg(SP(1,10,8),1,[0,-.515,.2],0,[.07,.05,.06]),sg(BX(.165,.04,.34),2,[0,-.5525,.07]),
    sg(CY(.081,.081,.018,12),2,[0,-.34,0]),sg(CY(.081,.081,.018,12),2,[0,-.4,0]),sg(CY(.08,.08,.012,12),3,[0,-.3,0])],[PM.WH,UN,PM.DK,AC]));
   l.scale.set(1.15,1.15,1.15);kn.scale.set(1.25,1.20,1.30);return l});
+
+ /* ===== Detalhes táticos adicionais do operador (aplicados a jogadores e bots) ===== */
+ const gearMat=stdM({color:0x171e28,roughness:.86,metalness:.12});
+ const gearMid=stdM({color:0x394654,roughness:.72,metalness:.18});
+ const gearTrim=stdM({color:col,roughness:.58,metalness:.12,emissive:col,emissiveIntensity:.07});
+ const gearMetal=stdM({color:0x9baab7,roughness:.38,metalness:.72});
+ const gearBox=(parent,size,pos,mat,rot=[0,0,0])=>{const m=new T.Mesh(new T.BoxGeometry(...size),mat);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+ const gearSphere=(parent,size,pos,mat)=>{const m=new T.Mesh(new T.SphereGeometry(1,12,8),mat);m.scale.set(...size);m.position.set(...pos);m.castShadow=true;parent.add(m);return m};
+ /* colete com bolsos frontais, fechos e tiras */
+ [-1,1].forEach(sd=>{
+  gearBox(up,[.125,.17,.065],[sd*.155,1.43,.205],gearMat,[0,0,sd*-.045]);
+  gearBox(up,[.105,.018,.012],[sd*.155,1.49,.242],gearTrim);
+  gearBox(up,[.018,.035,.012],[sd*.155,1.405,.244],gearMetal);
+  gearSphere(up,[.155,.095,.15],[sd*.355,1.68,0],gearMid);
+  gearBox(up,[.035,.12,.035],[sd*.245,1.57,.17],gearMat,[0,0,sd*-.18]);
+  /* ventilação lateral da máscara */
+  for(let k=0;k<3;k++)gearBox(up,[.025,.012,.012],[sd*.205,1.79-k*.025,.145],gearMetal,[0,0,sd*.12]);
+ });
+ gearBox(up,[.34,.045,.035],[0,1.22,.19],gearMat);
+ gearBox(up,[.075,.065,.025],[0,1.22,.215],gearMetal);
+ gearBox(up,[.16,.19,.07],[0,1.67,-.205],gearMat);
+ gearBox(up,[.11,.12,.075],[0,1.67,-.25],gearMid);
+ /* cilindro de ar comprimido nas costas, com abraçadeiras */
+ const airTank=new T.Mesh(new T.CylinderGeometry(.073,.073,.34,14),gearMid);
+ airTank.position.set(0,1.38,-.265);airTank.castShadow=true;up.add(airTank);
+ [-.11,.1].forEach(y=>gearBox(up,[.16,.025,.025],[0,1.38+y,-.26],gearMetal));
+ gearBox(up,[.07,.045,.06],[0,1.57,-.265],gearMetal);
+ /* joelheiras reforçadas, sola e detalhes das botas */
+ legs.forEach(l=>{
+  const kn=l.userData.kn;
+  gearSphere(kn,[.135,.145,.055],[0,.005,.145],gearMid);
+  gearBox(kn,[.13,.018,.018],[0,-.045,.195],gearTrim);
+  gearBox(kn,[.18,.045,.35],[0,-.585,.075],gearMat);
+  gearBox(kn,[.17,.018,.32],[0,-.61,.075],gearMetal);
+ });
+ /* pequenas placas de identificação nos ombros */
+ arms.forEach((a,i)=>{
+  const sd=i===0?-1:1;
+  gearBox(a.sh,[.13,.055,.12],[sd*.015,-.035,.025],gearTrim,[0,0,sd*.12]);
+ });
+
  const mk=makeMarker(M);mk.position.set(.12,1.42,.26);up.add(mk);return{g,up,mk,legs,arms}}
 
 const TC=[0x2a7fff,0xff3b3b],BG=new T.SphereGeometry(.07,8,6),BM=TC.map(c=>new T.MeshBasicMaterial({color:c})),SG=new T.CircleGeometry(1,10);
