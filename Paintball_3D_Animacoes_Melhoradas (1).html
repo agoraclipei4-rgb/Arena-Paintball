@@ -670,9 +670,10 @@ function makeChar(col,M,uni,paintColor){const g=new T.Group(),up=new T.Group();g
  const mk=makeMarker(M,paintColor);mk.position.set(.12,1.42,.26);up.add(mk);return{g,up,mk,legs,arms}}
 
 const TC=[0x2a7fff,0xff3b3b],BG=new T.SphereGeometry(.07,8,6),BM=TC.map(c=>new T.MeshBasicMaterial({color:c})),SG=new T.CircleGeometry(1,10);
-const P={team:0,hp:3,pos:new T.Vector3(),yaw:0,pitch:.05,cd:0,ammo:100,rl:0,inv:0,M:MODELS[0],o:null,alive:true,weaponColor};
+const P={team:0,hp:3,pos:new T.Vector3(),yaw:0,pitch:.05,cd:0,ammo:100,rl:0,inv:0,M:MODELS[0],o:null,alive:true};
 let uniColor=(()=>{try{const u=localStorage.getItem('pbuni');if(u)return parseInt(u.slice(1),16)}catch(x){}return 0x111114})();
 let weaponColor=(()=>{try{const c=localStorage.getItem('pbweaponcolor');if(c&&/^#[0-9a-f]{6}$/i.test(c))return parseInt(c.slice(1),16)}catch(x){}return 0x247cff})();
+P.weaponColor=weaponColor;
 let bots=[],balls=[],splats=[],sel=1,arsenalChoice=1,prepChoice=-1,weaponLocked=false,running=false,prepActive=false,prepTimer=null,prepSeconds=25,t=0,mFire=false,tFire=false,mouseLocked=false,jumpReq=false,crouchOn=false,adsOn=false,sprintOn=false,slV=-1,ending=null;
 const keys={},joy={x:0,y:0},rc=new T.Raycaster();
 
