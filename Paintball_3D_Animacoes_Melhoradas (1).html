@@ -706,7 +706,7 @@ function shoot(e,target){e.o.g.updateMatrixWorld(true);const mp=e.o.mk.localToWo
 function los(b){const o=b.pos.clone();o.y=1.4;const q=P.pos.clone();q.y=1.3-(P.pz||0);const d=q.sub(o),l=d.length();rc.set(o,d.normalize());rc.far=l;return rc.intersectObjects(obsM).length===0}
 
 const flash=$('fl');
-let matchSeconds=180;
+let matchSeconds=180,matchHudTick=0;
 function hud(){
  $('hb').firstChild.style.width=Math.max(P.hp,0)/3*100+'%';
  $('h1').textContent='🔵 '+bots.filter(b=>!b.alive).length+' × '+(3-Math.max(P.hp,0))+' 🔴 · 👥 '+(bots.filter(b=>b.alive).length+1);
@@ -740,14 +740,14 @@ function startMatchPreparation(){
  $('prepStatus').textContent='Escolha um dos seis marcadores. A movimentação e o disparo ficam bloqueados.';clock.textContent=prepSeconds;panel.classList.add('open');
  prepTimer=setInterval(()=>{prepSeconds=Math.max(0,prepSeconds-1);clock.textContent=prepSeconds;if(prepSeconds<=0){clearInterval(prepTimer);prepTimer=null;finishWeaponSelection(true)}},1000);
 }
-function reset(){matchSeconds=180;if(victoryReturnTimer){clearTimeout(victoryReturnTimer);victoryReturnTimer=null}balls.forEach(b=>S.remove(b.m));balls=[];splats.forEach(s=>S.remove(s));splats=[];
+function reset(){matchSeconds=180;matchHudTick=0;if(victoryReturnTimer){clearTimeout(victoryReturnTimer);victoryReturnTimer=null}balls.forEach(b=>S.remove(b.m));balls=[];splats.forEach(s=>S.remove(s));splats=[];
  Object.assign(P,{M:MODELS[sel],hp:3,yaw:0,pitch:.05,ammo:100,rl:0,cd:0,inv:0,alive:true,y:0,vy:0,cr:0,ry:0,sm:0,gr:true,gt:0,jb:0,vt:null,pn:false,pz:0,sp:0,sw:false,sst:0,spr:0,imp:0,lq:0,vic:false,dk:0,vc:0,rlf:0,uni:uniColor,ac:0,vs:0,cmT:0,cm:false,by:0,spm:1,vel:new T.Vector3()});P.pos.set(0,0,-31);spawn(P,TC[0]);
  bots.forEach(b=>S.remove(b.o.g));
  bots=Array.from({length:CFG.bots},(_,i)=>{const b={team:1,pos:new T.Vector3((i-(CFG.bots-1)/2)*(24/Math.max(1,CFG.bots-1)),0,31),yaw:Math.PI,alive:true,M:MODELS[i%3],cd:1+Math.random(),wp:null,wt:0,los:false,lt:0};spawn(b,ACC8[i%8]);return b});
  ksN=0;slowT=0;ending=null;if(PV.o)PV.o.g.visible=false;$('ex').style.display='block';crouchOn=false;adsOn=false;CAM.a=0;CAM.d=CFG.camDist;CAM.hy=1.6;CAM.x=P.pos.x;CAM.z=P.pos.z;CAM.ly=CAM.lv=CAM.roll=CAM.bs=CAM.fk=0;sprintOn=false;cam.fov=CFG.fov;cam.updateProjectionMatrix();$('crh').style.background='';running=true;hud();$('ov').style.display='none';$('cx').style.display='block';startMatchPreparation()}
 
 function update(dt){
- if(!prepActive){matchSeconds=Math.max(0,matchSeconds-dt);if(matchSeconds<=0){hud();end('Tempo esgotado!');return}}
+ if(!prepActive){matchSeconds=Math.max(0,matchSeconds-dt);matchHudTick+=dt;if(matchHudTick>=1){matchHudTick=0;hud()}if(matchSeconds<=0){hud();end('Tempo esgotado!');return}}
  if(prepActive){cam.position.set(P.pos.x+Math.sin(P.yaw)*.9,2.25+P.y,P.pos.z+5.2);cam.lookAt(P.pos.x,1.15+P.y,P.pos.z);return}
  P.cd-=dt;P.inv-=dt;
  const f=new T.Vector3(Math.sin(P.yaw),0,Math.cos(P.yaw)),r=new T.Vector3(-Math.cos(P.yaw),0,Math.sin(P.yaw)),ex=a=>1-Math.exp(-a*dt);
