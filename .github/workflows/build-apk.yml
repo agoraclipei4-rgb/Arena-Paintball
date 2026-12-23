@@ -61,6 +61,7 @@ jobs:
           cat > android/app/src/main/res/values/strings.xml <<'EOF'
           <resources>
               <string name="app_name">Arena Paintball</string>
+              <string name="title_activity_main">Arena Paintball</string>
           </resources>
           EOF
           python3 - <<'PY'
