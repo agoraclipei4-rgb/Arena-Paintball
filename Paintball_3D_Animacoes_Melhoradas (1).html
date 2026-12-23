@@ -892,7 +892,19 @@ document.querySelectorAll('[data-marker-icon]').forEach((el,i)=>{el.innerHTML=ma
 MODELS.forEach((M,i)=>{const d=document.querySelector('[data-details="'+i+'"]');if(d)d.textContent='Peso: '+M.peso+' · '+M.operacao+' · '+M.modo+' · '+M.cadencia});
 function lockL(){SND.init();try{const e=document.documentElement,p=e.requestFullscreen?e.requestFullscreen():Promise.resolve();p.then(()=>screen.orientation&&screen.orientation.lock('landscape')).catch(()=>{})}catch(x){}}
 try{screen.orientation.lock('landscape').catch(()=>{})}catch(x){}
-$('go').onclick=()=>{lockL();reset()};
+let matchLoadingTimer=null;
+function startMatchLoading(){
+ const ld=$('ld'),bar=ld.querySelector('#lb i'),lt=$('lt'),btn=$('continueLoad');
+ if(matchLoadingTimer)clearInterval(matchLoadingTimer);
+ btn.style.display='none';ld.classList.remove('rd');ld.style.display='flex';
+ bar.style.width='0%';lt.textContent='CARREGANDO PARTIDA…';
+ let progress=0;
+ matchLoadingTimer=setInterval(()=>{
+  progress=Math.min(100,progress+5+Math.random()*9);bar.style.width=progress+'%';
+  if(progress>=100){clearInterval(matchLoadingTimer);matchLoadingTimer=null;lt.textContent='ARENA PRONTA!';setTimeout(()=>{ld.style.display='none';bar.style.width='0%';reset()},350)}
+ },110);
+}
+$('go').onclick=()=>{lockL();startMatchLoading()};
 /* ===== Customizacao de HUD (salva em localStorage) ===== */
 const HK=['mvp','fire','jump','crh','ads','prn'],HN={mvp:'Mover',fire:'Atirar',jump:'Pular',crh:'Agachar',ads:'Mirar',prn:'Deitar'},
 HD={mvp:{x:.13,y:.74,s:1,o:.9,v:1},fire:{x:.91,y:.76,s:1,o:.9,v:1},jump:{x:.795,y:.77,s:1,o:.9,v:1},crh:{x:.91,y:.52,s:1,o:.9,v:1},ads:{x:.8,y:.52,s:1,o:.9,v:1},prn:{x:.69,y:.78,s:1,o:.9,v:1}};
@@ -948,7 +960,7 @@ function loadLobbyGLB(){
   }
  },undefined,error=>console.warn('GLB ainda não disponível; mantendo personagem atual.',error));
 }
-function pvBuild(){PV.M=MODELS[sel];PV.uni=uniColor;spawn(PV,TC[0]);PV.o.g.visible=!running&&!ending;loadLobbyGLB()}
+function pvBuild(){PV.M=MODELS[sel];PV.uni=uniColor;PV.pos.set(0,0,0);PV.yaw=0;spawn(PV,TC[0]);PV.o.g.visible=!running&&!ending;PV.o.g.position.set(0,0,0);PV.o.g.scale.setScalar(1);loadLobbyGLB()}
 /* ===== Animacao idle do operador no lobby ===== */
 function animateLobbyCharacter(){
  if(!PV.o||!PV.o.g.visible||running||ending)return;
@@ -968,15 +980,16 @@ function animateLobbyCharacter(){
 let lobbySceneActive=null,lobbySceneVisibility=new Map();
 const arenaBackground=S.background,arenaFog=S.fog;
 function setLobbyScene(active){
- if(active===lobbySceneActive)return;
+ if(active===lobbySceneActive){if(active&&PV.o?.g)PV.o.g.visible=true;return}
  lobbySceneActive=active;
  if(active){
+  if(!PV.o)pvBuild();
   lobbySceneVisibility=new Map();
   S.children.forEach(o=>{
    if(o===PV.o?.g||o.isLight||o===sun.target)return;
    lobbySceneVisibility.set(o,o.visible);o.visible=false;
   });
-  if(PV.o?.g)PV.o.g.visible=true;
+  if(PV.o?.g){PV.o.g.visible=true;PV.o.g.position.set(0,0,0)}
   S.background=new T.Color(0x090b12);S.fog=null;
  }else{
   lobbySceneVisibility.forEach((v,o)=>{if(S.children.includes(o))o.visible=v});
