@@ -546,14 +546,24 @@ function makeChar(col,M,uni,paintColor){const g=new T.Group(),up=new T.Group();g
   sg(SP(1,10,8),1,[.168,1.95,-.02],0,[.04,.085,.07]),sg(SP(1,10,8),1,[-.168,1.95,-.02],0,[.04,.085,.07])
  ],[PM.WH,PM.BK,AC,PM.LENS]);headMesh.scale.set(1.25,1.25,1.20);headMesh.position.y=HY*(1-1.25);up.add(headMesh);
  /* tronco branco, colete tatico, cinto e pelve */
+ /* anatomia arredondada: tórax largo nos ombros, cintura estreita e abdômen contínuo */
  const torsoMesh=mergeG([
-  sg(SP(1,24,16),0,[0,1.43,0],0,[.32,.39,.205]),sg(SP(1,12,8),0,[.1,1.71,-.02],0,[.11,.055,.09]),sg(SP(1,12,8),0,[-.1,1.71,-.02],0,[.1,.05,.08]),sg(SP(1,18,12),0,[0,1.035,0],0,[.225,.155,.17]),
-  sg(BX(.56,.54,.30),1,[0,1.43,0]),sg(BX(.17,.075,.30),1,[.155,1.7,0]),sg(BX(.15,.07,.26),1,[-.155,1.7,0]),
-  sg(BX(.39,.18,.035),2,[0,1.52,.14]),sg(BX(.34,.17,.03),2,[0,1.52,-.14]),
-  sg(BX(.39,.14,.055),1,[0,1.34,.15]),sg(BX(.41,.035,.06),1,[0,1.405,.15]),sg(BX(.34,.13,.05),1,[0,1.34,-.15]),
-  sg(BX(.07,.1,.05),1,[-.13,1.24,.14]),sg(BX(.07,.1,.05),1,[.13,1.24,.14]),sg(BX(.53,.014,.29),3,[0,1.185,0]),
-  sg(BX(.51,.09,.29),1,[0,1.14,0]),sg(BX(.075,.07,.05),1,[-.1,1.14,.14]),sg(BX(.075,.07,.05),1,[.1,1.14,.14])
- ],[PM.WH,UN,PL,AC]);torsoMesh.scale.set(1.45,.82,1.25);torsoMesh.position.y=1.43*(1-.82);up.add(torsoMesh);
+  sg(SP(1,32,20),0,[0,1.48,0],0,[.292,.345,.195]),
+  sg(SP(1,28,18),0,[0,1.245,.005],0,[.235,.245,.166]),
+  sg(SP(1,24,16),0,[0,1.055,0],0,[.245,.145,.17]),
+  /* laterais do tórax e lombar fazem a transição sem quinas */
+  sg(SP(1,18,12),0,[.205,1.43,0],0,[.105,.255,.15]),
+  sg(SP(1,18,12),0,[-.205,1.43,0],0,[.105,.255,.15]),
+  /* colete de contorno macio, sem bloco retangular atravessando o peito */
+  sg(SP(1,32,20),1,[0,1.465,.025],0,[.305,.315,.202]),
+  sg(SP(1,28,18),1,[0,1.245,.018],0,[.245,.205,.172]),
+  /* placas frontais curvas e painéis laterais */
+  sg(SP(1,24,14),2,[0,1.48,.174],0,[.245,.235,.045]),
+  sg(SP(1,20,12),2,[0,1.255,.158],0,[.185,.105,.035]),
+  sg(SP(1,16,10),1,[.258,1.43,0],0,[.055,.205,.12]),
+  sg(SP(1,16,10),1,[-.258,1.43,0],0,[.055,.205,.12]),
+  sg(SP(1,18,12),3,[0,1.075,.015],0,[.255,.075,.18])
+ ],[PM.WH,UN,PL,AC]);torsoMesh.scale.set(1.08,1,1.04);up.add(torsoMesh);
  const pl=new T.PlaneGeometry(.3,.075),d1=new T.Mesh(pl,DECM),d2=new T.Mesh(pl,DECM);d1.position.set(0,1.52,.1575);d2.position.set(0,1.52,-.1575);d2.rotation.y=Math.PI;up.add(d1);up.add(d2);
  /* bracos: manga branca, faixa no biceps, protecao de punho, luva */
  const arms=[1,-1].map(sd=>{const sh=new T.Group(),el=new T.Group();sh.position.set(RIG.SX*sd,RIG.SY,0);el.position.y=-RIG.L1;up.add(sh);sh.add(el);
@@ -578,13 +588,14 @@ function makeChar(col,M,uni,paintColor){const g=new T.Group(),up=new T.Group();g
  const gearSphere=(parent,size,pos,mat)=>{const m=new T.Mesh(new T.SphereGeometry(1,12,8),mat);m.scale.set(...size);m.position.set(...pos);m.castShadow=true;parent.add(m);return m};
  /* colete com bolsos frontais, fechos e tiras */
  [-1,1].forEach(sd=>{
-  gearBox(up,[.125,.17,.065],[sd*.155,1.43,.205],gearMat,[0,0,sd*-.045]);
-  gearBox(up,[.105,.018,.012],[sd*.155,1.49,.242],gearTrim);
-  gearBox(up,[.018,.035,.012],[sd*.155,1.405,.244],gearMetal);
-  gearSphere(up,[.155,.095,.15],[sd*.355,1.68,0],gearMid);
-  gearBox(up,[.035,.12,.035],[sd*.245,1.57,.17],gearMat,[0,0,sd*-.18]);
+  /* bolsos arredondados, encaixados na curvatura do colete */
+  gearSphere(up,[.082,.105,.043],[sd*.145,1.405,.198],gearMat);
+  gearSphere(up,[.073,.012,.012],[sd*.145,1.468,.232],gearTrim);
+  gearSphere(up,[.012,.022,.009],[sd*.145,1.397,.239],gearMetal);
+  gearSphere(up,[.145,.09,.125],[sd*.335,1.665,0],gearMid);
+  gearSphere(up,[.025,.085,.025],[sd*.245,1.56,.145],gearMat);
   /* ventilação lateral da máscara */
-  for(let k=0;k<3;k++)gearBox(up,[.025,.012,.012],[sd*.205,1.79-k*.025,.145],gearMetal,[0,0,sd*.12]);
+  for(let k=0;k<3;k++)gearBox(up,[.018,.01,.009],[sd*.205,1.79-k*.025,.145],gearMetal,[0,0,sd*.12]);
  });
  gearBox(up,[.34,.045,.035],[0,1.22,.19],gearMat);
  gearBox(up,[.075,.065,.025],[0,1.22,.215],gearMetal);
