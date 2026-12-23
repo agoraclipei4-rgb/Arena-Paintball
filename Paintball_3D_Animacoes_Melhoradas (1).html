@@ -221,7 +221,7 @@ const MODELS=[
  {n:"Tático",d:"rajada rápida, menos preciso",b:.28,rate:.08,sp:.035,v:50,h:0xff4d4d,c:0x1d3b6b},
  {n:"Precisão",d:"cano longo, tiro lento e certeiro",b:.8,rate:.26,sp:.003,v:72,h:0x4dff88,c:0x555a63}];
 /* ===== Manequim tatico (modelo da imagem de referencia) - materiais PBR ===== */
-const RIG={HIP:1.02,A:.46,B:.59,SY:1.66,SX:.36,L1:.34,L2:.34};
+const RIG={HIP:1.02,A:.46,B:.59,SY:1.66,SX:.49,L1:.34,L2:.34};
 const stdM=o=>new T.MeshStandardMaterial(o),accM={},ACCm=c=>accM[c]||(accM[c]=stdM({color:c,roughness:.5,metalness:.1}));
 const PM={WH:stdM({color:0xe5e5e5,roughness:.7,metalness:0,envMapIntensity:.55}),BK:stdM({color:0x121212,roughness:.85,metalness:0}),DK:stdM({color:0x1a1a1a,roughness:.8,metalness:0}),
  LENS:stdM({color:0xffffff,roughness:.05,metalness:.9,emissive:0x0088ff,emissiveIntensity:.35,envMapIntensity:1.8})};
