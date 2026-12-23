@@ -568,6 +568,50 @@ function makeChar(col,M,uni){const g=new T.Group(),up=new T.Group();g.rotation.o
   gearBox(up,[.12,.095,.075],[sd*.205,1.18,.17],gearMid);
   gearBox(up,[.08,.018,.012],[sd*.205,1.21,.212],gearTrim);
  });
+ /* ===== Modelo 3D procedural: placas, visor, luvas e equipamento ===== */
+ const visorMat=new T.MeshStandardMaterial({color:0x36b7d8,metalness:.35,roughness:.22,transparent:true,opacity:.76,emissive:0x073447,emissiveIntensity:.35});
+ gearBox(up,[.30,.09,.035],[0,1.965,.188],gearMat);
+ gearBox(up,[.235,.052,.018],[0,1.966,.211],visorMat);
+ gearBox(up,[.32,.018,.025],[0,2.018,.18],gearMetal);
+ gearBox(up,[.31,.018,.025],[0,1.913,.18],gearMetal);
+ /* placa frontal do colete e presilhas */
+ gearBox(up,[.19,.22,.035],[0,1.51,.224],gearMid);
+ gearBox(up,[.15,.035,.018],[0,1.59,.246],gearTrim);
+ gearBox(up,[.12,.025,.018],[0,1.535,.247],gearMetal);
+ gearBox(up,[.14,.025,.018],[0,1.48,.247],gearMetal);
+ [-1,1].forEach(sd=>{
+  gearBox(up,[.045,.20,.035],[sd*.115,1.51,.215],gearMat,[0,0,sd*.08]);
+  gearBox(up,[.07,.09,.055],[sd*.235,1.23,.16],gearMat);
+  gearBox(up,[.045,.018,.012],[sd*.235,1.25,.192],gearTrim);
+  /* comunicador preso ao ombro */
+  gearBox(up,[.085,.07,.075],[sd*.29,1.72,-.015],gearMid,[0,0,sd*.12]);
+  gearBox(up,[.045,.025,.012],[sd*.29,1.72,.025],gearMetal);
+ });
+ /* pequenas bolsas de munição e fivela central */
+ [-1,0,1].forEach((sd,i)=>{
+  const x=sd*.105;
+  gearBox(up,[.085,.105,.055],[x,1.30,.205],gearMat);
+  gearBox(up,[.065,.014,.012],[x,1.335,.237],gearMetal);
+  gearBox(up,[.018,.035,.012],[x,1.29,.24],gearTrim);
+ });
+ gearBox(up,[.09,.075,.028],[0,1.205,.205],gearMetal);
+ gearBox(up,[.045,.035,.012],[0,1.205,.224],gearTrim);
+ /* luvas com dedos segmentados e protetores de punho */
+ arms.forEach((a,i)=>{
+  const sd=i===0?-1:1;
+  gearBox(a.el,[.115,.085,.09],[0,-.455,.035],gearMat);
+  for(let k=-1;k<=1;k++)gearBox(a.el,[.025,.075,.035],[k*.032,-.505,.065],gearMid,[sd*.08,0,0]);
+  gearBox(a.el,[.13,.035,.075],[0,-.39,.025],gearMetal);
+ });
+ /* reforços das botas e pequenos ilhoses */
+ legs.forEach((l,i)=>{
+  const kn=l.userData.kn;
+  gearBox(kn,[.175,.07,.10],[0,-.52,.19],gearMid);
+  for(let k=0;k<3;k++)gearBox(kn,[.018,.012,.018],[((k-1)*.045),-.535,.246],gearMetal);
+ });
+ /* válvula e regulador do cilindro de ar */
+ gearSphere(up,[.045,.045,.045],[0,1.585,-.265],gearMetal);
+ gearBox(up,[.055,.035,.07],[0,1.61,-.265],gearTrim);
  const mk=makeMarker(M);mk.position.set(.12,1.42,.26);up.add(mk);return{g,up,mk,legs,arms}}
 
 const TC=[0x2a7fff,0xff3b3b],BG=new T.SphereGeometry(.07,8,6),BM=TC.map(c=>new T.MeshBasicMaterial({color:c})),SG=new T.CircleGeometry(1,10);
