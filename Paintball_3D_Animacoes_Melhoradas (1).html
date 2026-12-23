@@ -341,6 +341,7 @@ body.edit .sel{outline:3px dashed #ffd23f}
  <div class="lobby-modal" id="settingsModal" aria-hidden="true"><div class="lobby-modal-card"><button class="modal-close" data-close="settingsModal">✕</button><div class="eyebrow">PREFERÊNCIAS</div><h2>Configurações</h2><div class="settings-group"><b>CONTROLES</b><label>Sensibilidade geral <strong id="sensValue">1.00×</strong><input id="sensRange" type="range" min="0.3" max="2.5" step="0.05" value="1"></label><label>Sensibilidade ao mirar <strong id="sensAdsValue">0.45×</strong><input id="sensAdsRange" type="range" min="0.1" max="1.5" step="0.05" value="0.45"></label><button class="panel-play" id="saveSensitivity">SALVAR SENSIBILIDADE</button></div><div class="settings-group"><b>INTERFACE</b><button class="panel-play" id="he0">✥ EDITAR HUD</button><p>Reposicione, redimensione e ajuste a transparência dos controles na tela.</p></div><div class="settings-group"><b>ÁUDIO</b><button class="panel-play" id="settingsSound">♫ SOM: LIGADO</button></div></div></div>
 </div></div><div id="matchPrep" aria-live="polite"><div class="prep-card"><div class="prep-heading"><div><h2>SELEÇÃO DE ARMAS</h2><p>Escolha seu marcador e confirme para travá-lo até o fim da partida.</p></div><div class="prep-count-wrap"><small>INÍCIO EM</small><div id="prepClock">25s</div></div></div><div class="prep-category">MARCADORES DE PAINTBALL</div><div id="prepWeapons"><button type="button" class="prep-weapon" data-weapon="0"><span class="marker-drawing" data-marker-icon aria-hidden="true"></span><strong>TIPPMANN 98 CUSTOM</strong><small class="prep-details" data-details="0"></small><span class="prep-pick">TOQUE PARA SELECIONAR</span></button><button type="button" class="prep-weapon" data-weapon="1"><span class="marker-drawing" data-marker-icon aria-hidden="true"></span><strong>EMEK 100</strong><small class="prep-details" data-details="1"></small><span class="prep-pick">TOQUE PARA SELECIONAR</span></button><button type="button" class="prep-weapon" data-weapon="2"><span class="marker-drawing" data-marker-icon aria-hidden="true"></span><strong>DYE DSR+</strong><small class="prep-details" data-details="2"></small><span class="prep-pick">TOQUE PARA SELECIONAR</span></button><button type="button" class="prep-weapon" data-weapon="3"><span class="marker-drawing" data-marker-icon aria-hidden="true"></span><strong>PLANET ECLIPSE GTEK 170R</strong><small class="prep-details" data-details="3"></small><span class="prep-pick">TOQUE PARA SELECIONAR</span></button><button type="button" class="prep-weapon" data-weapon="4"><span class="marker-drawing" data-marker-icon aria-hidden="true"></span><strong>EMPIRE SYX</strong><small class="prep-details" data-details="4"></small><span class="prep-pick">TOQUE PARA SELECIONAR</span></button><button type="button" class="prep-weapon" data-weapon="5"><span class="marker-drawing" data-marker-icon aria-hidden="true"></span><strong>HK ARMY SHOCKER XLS</strong><small class="prep-details" data-details="5"></small><span class="prep-pick">TOQUE PARA SELECIONAR</span></button></div><div id="prepStatus">Escolha um dos seis marcadores.</div><button id="prepConfirm" type="button" disabled>SELECIONE UM MARCADOR</button></div></div><div id="rot">📱↻<br>Gire o celular para o modo horizontal para jogar</div>
 <script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a);
 if('ontouchstart' in window)document.body.classList.add('touch');
@@ -850,7 +851,27 @@ $('hd').onclick=()=>{HE=false;document.body.classList.remove('edit');$('hp').sty
 /* ===== Cor do uniforme + previa do personagem no lobby ===== */
 const UCOL=['#111114','#1f4fd8','#c4262b','#2e7d32','#e07a10','#6a3fb5','#6b7078'];
 const PV={pos:new T.Vector3(0,0,0),yaw:0,M:MODELS[0],uni:uniColor,o:null};
-function pvBuild(){PV.M=MODELS[sel];PV.uni=uniColor;spawn(PV,TC[0]);PV.o.g.visible=!running&&!ending}
+function loadLobbyGLB(){
+ const target=PV.o;
+ if(!target||target.glbTried||!T.GLTFLoader)return;
+ target.glbTried=true;
+ new T.GLTFLoader().load('./assets/jogador_paintball.glb',gltf=>{
+  if(PV.o!==target)return;
+  const model=gltf.scene;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+  let bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3());
+  model.scale.setScalar(2.05/Math.max(size.y,.001));model.updateMatrixWorld(true);
+  bounds=new T.Box3().setFromObject(model);const center=bounds.getCenter(new T.Vector3());
+  model.position.x-=center.x;model.position.z-=center.z;model.position.y-=bounds.min.y;
+  target.up.visible=false;target.g.add(model);target.glbModel=model;
+  if(gltf.animations&&gltf.animations.length){
+   target.glbMixer=new T.AnimationMixer(model);
+   const idle=gltf.animations.find(a=>/idle|stand|breath/i.test(a.name))||gltf.animations[0];
+   target.glbAction=target.glbMixer.clipAction(idle);target.glbAction.play();
+  }
+ },undefined,error=>console.warn('GLB ainda não disponível; mantendo personagem atual.',error));
+}
+function pvBuild(){PV.M=MODELS[sel];PV.uni=uniColor;spawn(PV,TC[0]);PV.o.g.visible=!running&&!ending;loadLobbyGLB()}
 /* ===== Animacao idle do operador no lobby ===== */
 function animateLobbyCharacter(){
  if(!PV.o||!PV.o.g.visible||running||ending)return;
@@ -925,7 +946,7 @@ hApply();
 $('cx').style.display='none';
 
 let last=performance.now();
-(function loop(n){requestAnimationFrame(loop);setLobbyScene(!running&&!ending);const dt=Math.min((n-last)/1000,.05);last=n;t+=dt;
+(function loop(n){requestAnimationFrame(loop);setLobbyScene(!running&&!ending);const dt=Math.min((n-last)/1000,.05);last=n;t+=dt;if(PV.o&&PV.o.glbMixer)PV.o.glbMixer.update(dt);
  if(running){const sc=slowT>0?.3+.7*Math.pow(1-slowT/.45,2):1;slowT-=dt;update(dt*sc)}else if(ending&&P.o){endAnim(dt);const a=t*.5;cam.position.set(P.pos.x+Math.sin(a)*4.5,2.1,P.pos.z+Math.cos(a)*4.5);cam.lookAt(P.pos.x,1.1,P.pos.z)}else if(PV.o){PV.o.g.visible=true;animateLobbyCharacter();const c=PV.pos;cam.position.set(c.x,2.35,c.z+6.2);cam.lookAt(c.x,1.05,c.z)}else{cam.position.set(0,13,34);cam.lookAt(0,1,0)}
  R.render(S,cam)})(last);
 /* ===== Duas etapas de carregamento antes do lobby ===== */
