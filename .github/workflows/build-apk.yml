@@ -55,6 +55,32 @@ jobs:
           npm install --save-dev @capacitor/assets
           npx capacitor-assets generate --android
 
+      - name: Force Arena Paintball launcher identity
+        run: |
+          mkdir -p android/app/src/main/res/values
+          cat > android/app/src/main/res/values/strings.xml <<'EOF'
+          <resources>
+              <string name="app_name">Arena Paintball</string>
+          </resources>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          manifest = p.read_text()
+          manifest, count = re.subn(r'(<application\\b[^>]*?)\\s+android:label="[^"]*"',
+                                   r'\\1 android:label="@string/app_name"', manifest, count=1)
+          if count == 0:
+              manifest, count = re.subn(r'<application\\b',
+                                        '<application android:label="@string/app_name"', manifest, count=1)
+          if count != 1:
+              raise SystemExit('Não foi possível definir o nome do aplicativo no AndroidManifest.xml')
+          p.write_text(manifest)
+          if 'com.agorapaintball.arena' not in Path('android/app/build.gradle').read_text():
+              raise SystemExit('Identificador Android inesperado')
+          print('Nome do app forçado para Arena Paintball')
+          PY
+
       - name: Configure permanent release signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
