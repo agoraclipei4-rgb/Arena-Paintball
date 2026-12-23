@@ -32,7 +32,11 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
-
+      - name: Gerar icone
+        run: |
+          npm install --save-dev @capacitor/assets
+          npx capacitor-assets generate --android
+          
       - name: Build APK
         run: |
           cd android
