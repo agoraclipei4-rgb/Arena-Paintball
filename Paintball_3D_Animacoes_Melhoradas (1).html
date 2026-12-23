@@ -546,6 +546,27 @@ function makeChar(col,M,uni){const g=new T.Group(),up=new T.Group();g.rotation.o
   gearBox(a.sh,[.13,.055,.12],[sd*.015,-.035,.025],gearTrim,[0,0,sd*.12]);
  });
 
+ /* acabamento visual do operador: capacete, visor, placas e bolsas (jogadores e bots) */
+ gearSphere(up,[.205,.115,.205],[0,2.075,-.012],gearMat);
+ gearBox(up,[.31,.035,.19],[0,2.015,.005],gearMetal);
+ gearBox(up,[.12,.035,.035],[0,2.14,.17],gearTrim);
+ [-1,1].forEach(sd=>{
+  gearBox(up,[.045,.105,.045],[sd*.205,2.005,-.005],gearMetal);
+  gearBox(up,[.07,.12,.035],[sd*.205,1.92,-.012],gearMat);
+  gearBox(up,[.13,.16,.07],[sd*.225,1.43,.12],gearMid,[0,0,sd*-.08]);
+  gearBox(up,[.105,.025,.018],[sd*.225,1.45,.163],gearTrim);
+  gearBox(up,[.095,.12,.075],[sd*.255,1.29,.12],gearMat,[0,0,sd*-.08]);
+  gearBox(up,[.035,.09,.025],[sd*.255,1.29,.163],gearMetal);
+ });
+ /* detalhes do visor e respiradores frontais */
+ gearBox(up,[.245,.025,.018],[0,1.99,.19],gearMetal);
+ for(let k=-2;k<=2;k++)gearBox(up,[.012,.035,.012],[k*.035,1.82,.205],gearMetal);
+ /* arnês e fivelas laterais do colete */
+ [-1,1].forEach(sd=>{
+  gearBox(up,[.035,.34,.035],[sd*.245,1.48,.105],gearMetal,[0,0,sd*.08]);
+  gearBox(up,[.12,.095,.075],[sd*.205,1.18,.17],gearMid);
+  gearBox(up,[.08,.018,.012],[sd*.205,1.21,.212],gearTrim);
+ });
  const mk=makeMarker(M);mk.position.set(.12,1.42,.26);up.add(mk);return{g,up,mk,legs,arms}}
 
 const TC=[0x2a7fff,0xff3b3b],BG=new T.SphereGeometry(.07,8,6),BM=TC.map(c=>new T.MeshBasicMaterial({color:c})),SG=new T.CircleGeometry(1,10);
