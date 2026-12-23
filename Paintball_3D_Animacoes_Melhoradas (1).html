@@ -664,12 +664,12 @@ function makeChar(col,M,uni,paintColor){const g=new T.Group(),up=new T.Group();g
  gearBox(up,[.32,.018,.025],[0,2.018,.18],gearMetal);
  gearBox(up,[.31,.018,.025],[0,1.913,.18],gearMetal);
  /* placa frontal do colete e presilhas */
- gearSphere(up,[.145,.19,.035],[0,1.51,.218],gearMid);
- gearSphere(up,[.125,.018,.012],[0,1.59,.245],gearTrim);
- gearSphere(up,[.105,.012,.01],[0,1.535,.246],gearMetal);
- gearSphere(up,[.12,.012,.01],[0,1.48,.246],gearMetal);
+ gearBox(up,[.19,.22,.035],[0,1.51,.224],gearMid);
+ gearBox(up,[.15,.035,.018],[0,1.59,.246],gearTrim);
+ gearBox(up,[.12,.025,.018],[0,1.535,.247],gearMetal);
+ gearBox(up,[.14,.025,.018],[0,1.48,.247],gearMetal);
  [-1,1].forEach(sd=>{
-  gearSphere(up,[.034,.175,.028],[sd*.115,1.51,.205],gearMat);
+  gearBox(up,[.045,.20,.035],[sd*.115,1.51,.215],gearMat,[0,0,sd*.08]);
   gearBox(up,[.07,.09,.055],[sd*.235,1.23,.16],gearMat);
   gearBox(up,[.045,.018,.012],[sd*.235,1.25,.192],gearTrim);
   /* comunicador preso ao ombro */
