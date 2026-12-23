@@ -41,7 +41,7 @@ body.touch #fire,body.touch .ab{display:flex}
 #rot{display:none;position:fixed;inset:0;z-index:99;background:#0e1a2b;color:#fff;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:700;padding:24px}
 @media (orientation:portrait){#app{width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}.card{padding:12px}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 6px}.m{padding:7px;margin:3px 0}small{display:none}}
 @media (max-height:480px){.card{padding:12px}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 6px}.m{padding:7px;margin:3px 0}small{display:none}}
-#fire,#jump,#crh,#ads,#prn,#mvp{position:absolute;right:auto;bottom:auto;transform:translate(-50%,-50%) scale(var(--s,1));touch-action:none}
+#fire,#jump,#crh,#ads,#prn,#mvp,#leanL,#leanR{position:absolute;right:auto;bottom:auto;transform:translate(-50%,-50%) scale(var(--s,1));touch-action:none}
 #mvp{display:none;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid #fff;align-items:center;justify-content:center}
 #mk{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.8)}
 body.touch #mvp{display:flex}
@@ -817,7 +817,7 @@ function finishWeaponSelection(auto=false){
  setTimeout(()=>{$('matchPrep').classList.remove('open');prepActive=false;hud()},auto?650:350);
 }
 function startMatchPreparation(){
- if(prepTimer)clearInterval(prepTimer);prepActive=true;weaponLocked=false;prepChoice=-1;prepSeconds=25;joy.x=joy.y=0;mFire=tFire=adsOn=false;jumpReq=false;
+ if(prepTimer)clearInterval(prepTimer);prepActive=true;weaponLocked=false;prepChoice=-1;prepSeconds=25;joy.x=joy.y=0;mFire=tFire=adsOn=leanLeft=leanRight=false;jumpReq=false;
  const panel=$('matchPrep'),clock=$('prepClock'),confirm=$('prepConfirm');
  confirm.disabled=true;confirm.textContent='SELECIONE UM MARCADOR';confirm.onclick=()=>finishWeaponSelection(false);
  $('prepWeapons').querySelectorAll('[data-weapon]').forEach(b=>{
@@ -842,7 +842,7 @@ function update(dt){
  let m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;m=1}if(m<.08){ix=iy=m=0}
  const mvv=f.clone().multiplyScalar(iy).addScaledVector(r,ix),dir=m>.2?mvv.clone().normalize():f.clone();
  const firing=!!(mFire||tFire)&&P.alive,ads=!!(adsOn||keys.Shift)&&P.alive;
- P.leanTarget=P.alive&&!P.pn?((leanRight||keys.e?1:0)-(leanLeft||keys.q?1:0)):0;
+ P.leanTarget=P.alive&&!P.pn?((leanRight?1:0)-(leanLeft?1:0)):0;
  /* Sprint: botao/tecla E/auto no joystick; cancela ao atirar ou mirar */
  const sprWant=!!(sprintOn||keys.e||(IS_TOUCH&&m>.93&&iy>.55))&&m>.3&&iy>-.25&&!ads&&!firing&&!P.pn&&P.cr<.35&&P.alive;
  P.sst=m<.1?(P.sst||0)+dt:0;if(P.sst>.25)sprintOn=false;
