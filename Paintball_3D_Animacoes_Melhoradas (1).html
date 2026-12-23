@@ -223,8 +223,8 @@ const MODELS=[
 /* ===== Manequim tatico (modelo da imagem de referencia) - materiais PBR ===== */
 const RIG={HIP:1.02,A:.46,B:.59,SY:1.66,SX:.36,L1:.34,L2:.34};
 const stdM=o=>new T.MeshStandardMaterial(o),accM={},ACCm=c=>accM[c]||(accM[c]=stdM({color:c,roughness:.5,metalness:.1}));
-const PM={WH:stdM({color:0xd9dae4,roughness:.5,metalness:0,envMapIntensity:.55}),BK:stdM({color:0x0e0f12,roughness:.45,metalness:.2}),DK:stdM({color:0x08080a,roughness:.8,metalness:.05}),
- LENS:stdM({color:0xffffff,roughness:.06,metalness:.55,emissive:0xffffff,emissiveIntensity:.55,envMapIntensity:1.8})};
+const PM={WH:stdM({color:0xe5e5e5,roughness:.7,metalness:0,envMapIntensity:.55}),BK:stdM({color:0x121212,roughness:.85,metalness:0}),DK:stdM({color:0x1a1a1a,roughness:.8,metalness:0}),
+ LENS:stdM({color:0xffffff,roughness:.05,metalness:.9,emissive:0x0088ff,emissiveIntensity:.35,envMapIntensity:1.8})};
 const ENV=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
  g.addColorStop(0,'#6fb6ff');g.addColorStop(.5,'#eef5ff');g.addColorStop(.52,'#8fa77a');g.addColorStop(1,'#4f6b3a');x.fillStyle=g;x.fillRect(0,0,512,256);
  const r=x.createRadialGradient(150,60,2,150,60,60);r.addColorStop(0,'rgba(255,255,240,1)');r.addColorStop(1,'rgba(255,255,240,0)');x.fillStyle=r;x.fillRect(0,0,512,256);
@@ -268,37 +268,37 @@ function makeMarker(M){const g=new T.Group(),q=Math.PI/2,b=M.b;
  fh.position.set(0,.03,.3+b+.09);fh.visible=false;g.add(fh);g.userData.flash=fh;return g}
 function makeChar(col,M,uni){const g=new T.Group(),up=new T.Group();g.rotation.order='YXZ';g.add(up);const AC=ACCm(col),[UN,PL]=uniM(uni===undefined?0x111114:uni),HY=1.94,hf=Math.PI/2;
  /* cabeca branca + mascara de paintball (moldura preta, lente azul, protecao facial, faixa) */
- up.add(mergeG([
+ const headMesh=mergeG([
   sg(SP(1,24,16),0,[0,HY,0],0,[.165,.19,.175]),sg(CY(.072,.082,.16,14),0,[0,1.76,0]),
   sg(SP(1,24,8,hf-1,2,1.05,.82),1,[0,HY,0],0,[.177,.2,.188]),
   sg(SP(1,20,8,hf-.84,1.68,1.17,.6),3,[0,HY,0],0,[.186,.208,.198]),
   sg(SP(1,24,6,0,Math.PI*2,1.25,.5),1,[0,HY,0],0,[.172,.196,.183]),sg(SP(1,24,3,0,Math.PI*2,1.75,.07),2,[0,HY,0],0,[.173,.197,.184]),
   sg(SP(1,16,8,hf-.62,1.24,1.74,.78),1,[0,HY,0],0,[.18,.2,.19]),sg(BX(.13,.085,.05),1,[0,1.8,.17],[-.2,0,0]),
   sg(SP(1,10,8),1,[.168,1.95,-.02],0,[.04,.085,.07]),sg(SP(1,10,8),1,[-.168,1.95,-.02],0,[.04,.085,.07])
- ],[PM.WH,PM.BK,AC,PM.LENS]));
+ ],[PM.WH,PM.BK,AC,PM.LENS]);headMesh.scale.set(1.25,1.25,1.20);headMesh.position.y=HY*(1-1.25);up.add(headMesh);
  /* tronco branco, colete tatico, cinto e pelve */
- up.add(mergeG([
+ const torsoMesh=mergeG([
   sg(SP(1,24,16),0,[0,1.43,0],0,[.32,.39,.205]),sg(SP(1,12,8),0,[.1,1.71,-.02],0,[.11,.055,.09]),sg(SP(1,12,8),0,[-.1,1.71,-.02],0,[.1,.05,.08]),sg(SP(1,18,12),0,[0,1.035,0],0,[.225,.155,.17]),
   sg(BX(.56,.54,.30),1,[0,1.43,0]),sg(BX(.17,.075,.30),1,[.155,1.7,0]),sg(BX(.15,.07,.26),1,[-.155,1.7,0]),
   sg(BX(.39,.18,.035),2,[0,1.52,.14]),sg(BX(.34,.17,.03),2,[0,1.52,-.14]),
   sg(BX(.39,.14,.055),1,[0,1.34,.15]),sg(BX(.41,.035,.06),1,[0,1.405,.15]),sg(BX(.34,.13,.05),1,[0,1.34,-.15]),
   sg(BX(.07,.1,.05),1,[-.13,1.24,.14]),sg(BX(.07,.1,.05),1,[.13,1.24,.14]),sg(BX(.53,.014,.29),3,[0,1.185,0]),
   sg(BX(.51,.09,.29),1,[0,1.14,0]),sg(BX(.075,.07,.05),1,[-.1,1.14,.14]),sg(BX(.075,.07,.05),1,[.1,1.14,.14])
- ],[PM.WH,UN,PL,AC]));
+ ],[PM.WH,UN,PL,AC]);torsoMesh.scale.set(1.45,.82,1.25);torsoMesh.position.y=1.43*(1-.82);up.add(torsoMesh);
  const pl=new T.PlaneGeometry(.3,.075),d1=new T.Mesh(pl,DECM),d2=new T.Mesh(pl,DECM);d1.position.set(0,1.52,.1575);d2.position.set(0,1.52,-.1575);d2.rotation.y=Math.PI;up.add(d1);up.add(d2);
  /* bracos: manga branca, faixa no biceps, protecao de punho, luva */
  const arms=[1,-1].map(sd=>{const sh=new T.Group(),el=new T.Group();sh.position.set(RIG.SX*sd,RIG.SY,0);el.position.y=-RIG.L1;up.add(sh);sh.add(el);
   sh.add(mergeG([sg(SP(1,18,12),0,[0,0,0],0,[.13,.125,.125]),sg(CY(.086,.072,.32,16),0,[0,-.15,0]),sg(SP(1,12,10),0,[0,-.1,.012],0,[.082,.115,.086]),sg(CY(.09,.09,.085,14),1,[0,-.125,0])],[PM.WH,UN]));
   el.add(mergeG([sg(SP(1,12,10),0,[0,0,0],0,[.078,.078,.078]),sg(CY(.068,.052,.34,14),0,[0,-.16,0]),sg(SP(1,12,10),0,[0,-.08,.005],0,[.078,.12,.075]),sg(CY(.07,.07,.09,14),1,[0,-.25,0]),
    sg(BX(.095,.11,.075),1,[0,-.385,0]),sg(BX(.09,.085,.065),1,[0,-.47,.012]),sg(BX(.03,.07,.04),1,[-.05*sd,-.38,.03])],[PM.WH,UN]));
-  return{sh,el}});
+  sh.scale.set(1.20,.90,1.15);el.scale.set(1.15,1.15,1.15);return{sh,el}});
  /* pernas: faixa na coxa, joelheira, bota tatica alta */
  const legs=[-1,1].map(sd=>{const l=new T.Group(),kn=new T.Group();l.position.set(.16*sd,RIG.HIP,0);kn.position.y=-RIG.A;g.add(l);l.add(kn);l.userData.kn=kn;
   l.add(mergeG([sg(SP(1,16,12),0,[0,0,0],0,[.13,.13,.13]),sg(CY(.12,.095,.46,18),0,[0,-.215,0]),sg(SP(1,12,10),0,[0,-.17,.018],0,[.112,.19,.115]),sg(CY(.125,.125,.095,16),1,[0,-.09,0])],[PM.WH,UN]));
   kn.add(mergeG([sg(SP(1,10,8),0,[0,0,0],0,[.085,.085,.085]),sg(SP(1,12,10),1,[0,0,.05],0,[.125,.14,.105]),sg(CY(.078,.062,.26,12),0,[0,-.14,0]),sg(SP(1,12,10),0,[0,-.1,-.03],0,[.09,.13,.082]),
    sg(CY(.09,.08,.29,12),1,[0,-.4,0]),sg(BX(.155,.1,.32),1,[0,-.525,.075]),sg(SP(1,10,8),1,[0,-.515,.2],0,[.07,.05,.06]),sg(BX(.165,.04,.34),2,[0,-.5525,.07]),
    sg(CY(.081,.081,.018,12),2,[0,-.34,0]),sg(CY(.081,.081,.018,12),2,[0,-.4,0]),sg(CY(.08,.08,.012,12),3,[0,-.3,0])],[PM.WH,UN,PM.DK,AC]));
-  return l});
+  l.scale.set(1.15,1.15,1.15);kn.scale.set(1.25,1.20,1.30);return l});
  const mk=makeMarker(M);mk.position.set(.12,1.42,.26);up.add(mk);return{g,up,mk,legs,arms}}
 
 const TC=[0x2a7fff,0xff3b3b],BG=new T.SphereGeometry(.07,8,6),BM=TC.map(c=>new T.MeshBasicMaterial({color:c})),SG=new T.CircleGeometry(1,10);
