@@ -761,7 +761,7 @@ function hud(){
  $('h3').textContent=mm+':'+ss;
 }
 let victoryReturnTimer=null;
-function returnToLobby(){if(victoryReturnTimer){clearTimeout(victoryReturnTimer);victoryReturnTimer=null}running=false;ending=null;prepActive=false;weaponLocked=false;joy.x=joy.y=0;mFire=tFire=adsOn=false;jumpReq=false;if(P.o)P.o.g.visible=false;if(PV.o)PV.o.g.visible=true;$('matchResult').style.display='none';$('ov').style.display='flex';$('cx').style.display='none';$('go').textContent='JOGA';lobbyShow('home');if(document.exitPointerLock)document.exitPointerLock();setLobbyScene(true)}
+function returnToLobby(){clearMatchLoading();matchStartInProgress=false;const play=$('go');play.disabled=false;play.removeAttribute('aria-busy');if(victoryReturnTimer){clearTimeout(victoryReturnTimer);victoryReturnTimer=null}running=false;ending=null;prepActive=false;weaponLocked=false;if(prepTimer){clearInterval(prepTimer);prepTimer=null}joy.x=joy.y=0;mFire=tFire=adsOn=false;jumpReq=false;if(P.o)P.o.g.visible=false;if(PV.o)PV.o.g.visible=true;$('matchResult').style.display='none';$('ov').style.display='flex';$('cx').style.display='none';play.textContent='JOGA';lobbyShow('home');if(document.exitPointerLock)document.exitPointerLock();setLobbyScene(true)}
 $('returnLobby').addEventListener('click',returnToLobby);
 function end(msg,kind){if(victoryReturnTimer){clearTimeout(victoryReturnTimer);victoryReturnTimer=null}running=false;ending=kind||null;if(PV.o&&kind)PV.o.g.visible=false;if(P.o){P.cm=false;if(kind==='win')P.vic=true;if(kind==='lose')bots.forEach(b=>{if(b.alive)b.vic=true})}cam.fov=CFG.fov;cam.updateProjectionMatrix();$('ex').style.display='none';vHint(0);$('sl').style.opacity=0;slV=-1;$('msg').textContent=msg;$('go').textContent='Jogar de novo';$('ov').style.display='flex';$('cx').style.display='none';if(document.exitPointerLock)document.exitPointerLock();if(kind==='win'||kind==='lose'){$('matchResultTitle').textContent=kind==='win'?'VITÓRIA!':'VOCÊ FOI ELIMINADO';$('matchResultText').textContent=msg;$('matchResult').style.display='flex'}}
 function hitP(p,tm){if(P.inv>0||!P.alive)return;if(p)dust(p.x,p.z,5,TC[tm],p.y);sfx('hit',1,0,.9);P.hp--;P.inv=.7;flash.style.opacity=.55;setTimeout(()=>flash.style.opacity=0,120);hud();if(P.hp<=0){P.alive=false;end('Você foi eliminado! 🏳️','lose')}}
@@ -930,19 +930,49 @@ document.querySelectorAll('[data-marker-icon]').forEach((el,i)=>{el.innerHTML=ma
 MODELS.forEach((M,i)=>{const d=document.querySelector('[data-details="'+i+'"]');if(d)d.textContent='Peso: '+M.peso+' · '+M.operacao+' · '+M.modo+' · '+M.cadencia});
 function lockL(){SND.init();try{const e=document.documentElement,p=e.requestFullscreen?e.requestFullscreen():Promise.resolve();p.then(()=>screen.orientation&&screen.orientation.lock('landscape')).catch(()=>{})}catch(x){}}
 try{screen.orientation.lock('landscape').catch(()=>{})}catch(x){}
-let matchLoadingTimer=null;
+let matchLoadingTimer=null,matchLoadingTimeout=null,matchStartInProgress=false;
+function clearMatchLoading(){
+ if(matchLoadingTimer){clearInterval(matchLoadingTimer);matchLoadingTimer=null}
+ if(matchLoadingTimeout){clearTimeout(matchLoadingTimeout);matchLoadingTimeout=null}
+}
 function startMatchLoading(){
- const ld=$('ld'),bar=ld.querySelector('#lb i'),lt=$('lt'),btn=$('continueLoad');
- if(matchLoadingTimer)clearInterval(matchLoadingTimer);
- btn.style.display='none';ld.classList.remove('rd');ld.style.display='flex';
+ if(matchStartInProgress||running)return;
+ matchStartInProgress=true;
+ const ld=$('ld'),bar=ld.querySelector('#lb i'),lt=$('lt'),btn=$('go'),continueBtn=$('continueLoad');
+ clearMatchLoading();
+ btn.disabled=true;btn.setAttribute('aria-busy','true');
+ continueBtn.style.display='none';ld.classList.remove('rd');
+ ld.style.display='flex';ld.style.zIndex='50';ld.style.pointerEvents='auto';
  bar.style.width='0%';lt.textContent='CARREGANDO PARTIDA…';
  let progress=0;
- matchLoadingTimer=setInterval(()=>{
-  progress=Math.min(100,progress+5+Math.random()*9);bar.style.width=progress+'%';
-  if(progress>=100){clearInterval(matchLoadingTimer);matchLoadingTimer=null;lt.textContent='ARENA PRONTA!';setTimeout(()=>{ld.style.display='none';bar.style.width='0%';reset()},350)}
- },110);
+ const finish=()=>{
+  clearMatchLoading();lt.textContent='ARENA PRONTA!';
+  matchLoadingTimeout=setTimeout(()=>{
+   matchLoadingTimeout=null;
+   try{
+    ld.style.display='none';bar.style.width='0%';
+    reset();
+    matchStartInProgress=false;
+   }catch(err){
+    matchStartInProgress=false;btn.disabled=false;btn.removeAttribute('aria-busy');
+    ld.style.display='none';lt.textContent='Não foi possível iniciar. Toque em JOGAR para tentar novamente.';
+    console.error('Falha ao iniciar partida:',err);
+   }
+  },350);
+ };
+ const run=()=>{
+  matchLoadingTimer=setInterval(()=>{
+   progress=Math.min(100,progress+7+Math.random()*8);bar.style.width=progress+'%';
+   if(progress>=100)finish();
+  },100);
+ };
+ requestAnimationFrame(run);
 }
-$('go').onclick=()=>{lockL();startMatchLoading()};
+$('go').addEventListener('click',()=>{
+ if(matchStartInProgress||running)return;
+ try{lockL()}catch(err){console.warn('Tela cheia indisponível:',err)}
+ startMatchLoading();
+});
 /* ===== Customizacao de HUD (salva em localStorage) ===== */
 const HK=['mvp','fire','jump','crh','ads','prn'],HN={mvp:'Mover',fire:'Atirar',jump:'Pular',crh:'Agachar',ads:'Mirar',prn:'Deitar'},
 HD={mvp:{x:.13,y:.74,s:1,o:.9,v:1},fire:{x:.91,y:.76,s:1,o:.9,v:1},jump:{x:.795,y:.77,s:1,o:.9,v:1},crh:{x:.91,y:.52,s:1,o:.9,v:1},ads:{x:.8,y:.52,s:1,o:.9,v:1},prn:{x:.69,y:.78,s:1,o:.9,v:1}};
