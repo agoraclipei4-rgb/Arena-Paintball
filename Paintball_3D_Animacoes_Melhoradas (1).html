@@ -554,7 +554,7 @@ $('cx').style.display='none';
 
 let last=performance.now();
 (function loop(n){requestAnimationFrame(loop);const dt=Math.min((n-last)/1000,.05);last=n;t+=dt;
- if(running){const sc=slowT>0?.3+.7*Math.pow(1-slowT/.45,2):1;slowT-=dt;update(dt*sc)}else if(ending&&P.o){endAnim(dt);const a=t*.5;cam.position.set(P.pos.x+Math.sin(a)*4.5,2.1,P.pos.z+Math.cos(a)*4.5);cam.lookAt(P.pos.x,1.1,P.pos.z)}else if(PV.o){PV.o.g.visible=true;sync(PV,0,dt);const a=t*.5,c=PV.pos;cam.position.set(c.x+Math.sin(a)*4.2,1.5,c.z+Math.cos(a)*4.2);cam.lookAt(c.x-Math.cos(a)*3.6,1,c.z+Math.sin(a)*3.6)}else{cam.position.set(Math.sin(t*.2)*34,13,Math.cos(t*.2)*34);cam.lookAt(0,1,0)}
+ if(running){const sc=slowT>0?.3+.7*Math.pow(1-slowT/.45,2):1;slowT-=dt;update(dt*sc)}else if(ending&&P.o){endAnim(dt);const a=t*.5;cam.position.set(P.pos.x+Math.sin(a)*4.5,2.1,P.pos.z+Math.cos(a)*4.5);cam.lookAt(P.pos.x,1.1,P.pos.z)}else if(PV.o){PV.o.g.visible=true;const c=PV.pos;cam.position.set(c.x+0.8,2.35,c.z+6.2);cam.lookAt(c.x,1.05,c.z)}else{cam.position.set(0,13,34);cam.lookAt(0,1,0)}
  R.render(S,cam)})(last);
 /* ===== Tela de carregamento (capa) ===== */
 (function(){const ld=$('ld'),bar=ld.querySelector('#lb i'),lt=$('lt');let pr=0,rdy=false;
