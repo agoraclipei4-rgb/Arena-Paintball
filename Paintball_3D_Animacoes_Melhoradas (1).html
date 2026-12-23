@@ -538,7 +538,7 @@ function makeMarker(M,paintColor){const g=new T.Group(),q=Math.PI/2,b=M.b;
 function makeChar(col,M,uni,paintColor){const g=new T.Group(),up=new T.Group();g.rotation.order='YXZ';g.add(up);const AC=ACCm(col),[UN,PL]=uniM(uni===undefined?0x111114:uni),HY=1.94,hf=Math.PI/2;
  /* cabeca branca + mascara de paintball (moldura preta, lente azul, protecao facial, faixa) */
  const headMesh=mergeG([
-  sg(SP(1,24,16),0,[0,HY,0],0,[.165,.19,.175]),sg(CY(.072,.082,.16,14),0,[0,1.76,0]),
+  sg(SP(1,24,16),0,[0,HY,0],0,[.165,.19,.175]),sg(CY(.078,.088,.17,16),0,[0,1.765,0]),sg(SP(1,18,12),0,[0,1.69,0],0,[.085,.085,.082]),
   sg(SP(1,24,8,hf-1,2,1.05,.82),1,[0,HY,0],0,[.177,.2,.188]),
   sg(SP(1,20,8,hf-.84,1.68,1.17,.6),3,[0,HY,0],0,[.186,.208,.198]),
   sg(SP(1,24,6,0,Math.PI*2,1.25,.5),1,[0,HY,0],0,[.172,.196,.183]),sg(SP(1,24,3,0,Math.PI*2,1.75,.07),2,[0,HY,0],0,[.173,.197,.184]),
@@ -548,20 +548,20 @@ function makeChar(col,M,uni,paintColor){const g=new T.Group(),up=new T.Group();g
  /* tronco branco, colete tatico, cinto e pelve */
  /* anatomia arredondada: tórax largo nos ombros, cintura estreita e abdômen contínuo */
  const torsoMesh=mergeG([
-  sg(SP(1,32,20),0,[0,1.48,0],0,[.292,.345,.195]),
-  sg(SP(1,28,18),0,[0,1.245,.005],0,[.235,.245,.166]),
-  sg(SP(1,24,16),0,[0,1.055,0],0,[.245,.145,.17]),
+  sg(SP(1,32,20),0,[0,1.475,0],0,[.268,.315,.182]),
+  sg(SP(1,28,18),0,[0,1.245,.005],0,[.218,.235,.155]),
+  sg(SP(1,24,16),0,[0,1.055,0],0,[.225,.14,.16]),
   /* laterais do tórax e lombar fazem a transição sem quinas */
-  sg(SP(1,18,12),0,[.205,1.43,0],0,[.105,.255,.15]),
-  sg(SP(1,18,12),0,[-.205,1.43,0],0,[.105,.255,.15]),
+  sg(SP(1,18,12),0,[.19,1.43,0],0,[.09,.235,.14]),
+  sg(SP(1,18,12),0,[-.19,1.43,0],0,[.09,.235,.14]),
   /* colete de contorno macio, sem bloco retangular atravessando o peito */
-  sg(SP(1,32,20),1,[0,1.465,.025],0,[.305,.315,.202]),
-  sg(SP(1,28,18),1,[0,1.245,.018],0,[.245,.205,.172]),
+  sg(SP(1,32,20),1,[0,1.465,.018],0,[.278,.292,.188]),
+  sg(SP(1,28,18),1,[0,1.245,.012],0,[.225,.19,.16]),
   /* placas frontais curvas e painéis laterais */
-  sg(SP(1,24,14),2,[0,1.48,.174],0,[.245,.235,.045]),
-  sg(SP(1,20,12),2,[0,1.255,.158],0,[.185,.105,.035]),
-  sg(SP(1,16,10),1,[.258,1.43,0],0,[.055,.205,.12]),
-  sg(SP(1,16,10),1,[-.258,1.43,0],0,[.055,.205,.12]),
+  sg(SP(1,24,14),2,[0,1.48,.164],0,[.218,.205,.038]),
+  sg(SP(1,20,12),2,[0,1.255,.15],0,[.165,.092,.03]),
+  sg(SP(1,16,10),1,[.235,1.43,0],0,[.05,.185,.105]),
+  sg(SP(1,16,10),1,[-.235,1.43,0],0,[.05,.185,.105]),
   sg(SP(1,18,12),3,[0,1.075,.015],0,[.255,.075,.18])
  ],[PM.WH,UN,PL,AC]);torsoMesh.scale.set(1.08,1,1.04);up.add(torsoMesh);
  const pl=new T.PlaneGeometry(.3,.075),d1=new T.Mesh(pl,DECM),d2=new T.Mesh(pl,DECM);d1.position.set(0,1.52,.1575);d2.position.set(0,1.52,-.1575);d2.rotation.y=Math.PI;up.add(d1);up.add(d2);
@@ -664,12 +664,12 @@ function makeChar(col,M,uni,paintColor){const g=new T.Group(),up=new T.Group();g
  gearBox(up,[.32,.018,.025],[0,2.018,.18],gearMetal);
  gearBox(up,[.31,.018,.025],[0,1.913,.18],gearMetal);
  /* placa frontal do colete e presilhas */
- gearBox(up,[.19,.22,.035],[0,1.51,.224],gearMid);
- gearBox(up,[.15,.035,.018],[0,1.59,.246],gearTrim);
- gearBox(up,[.12,.025,.018],[0,1.535,.247],gearMetal);
- gearBox(up,[.14,.025,.018],[0,1.48,.247],gearMetal);
+ gearSphere(up,[.145,.19,.035],[0,1.51,.218],gearMid);
+ gearSphere(up,[.125,.018,.012],[0,1.59,.245],gearTrim);
+ gearSphere(up,[.105,.012,.01],[0,1.535,.246],gearMetal);
+ gearSphere(up,[.12,.012,.01],[0,1.48,.246],gearMetal);
  [-1,1].forEach(sd=>{
-  gearBox(up,[.045,.20,.035],[sd*.115,1.51,.215],gearMat,[0,0,sd*.08]);
+  gearSphere(up,[.034,.175,.028],[sd*.115,1.51,.205],gearMat);
   gearBox(up,[.07,.09,.055],[sd*.235,1.23,.16],gearMat);
   gearBox(up,[.045,.018,.012],[sd*.235,1.25,.192],gearTrim);
   /* comunicador preso ao ombro */
