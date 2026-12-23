@@ -547,7 +547,7 @@ function lobbyShow(tab){
 }
 document.querySelectorAll('.nav-btn[data-tab]').forEach(b=>b.addEventListener('click',()=>lobbyShow(b.dataset.tab)));
 $('inventoryPlay').onclick=()=>lobbyShow('home');
-$('weaponsPlay').onclick=()=>{lobbyShow('home');};
+$('weaponsPlay').onclick=()=>{lockL();reset();};
 lobbySkinSync();
 hApply();
 $('cx').style.display='none';
