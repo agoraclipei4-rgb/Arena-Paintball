@@ -69,7 +69,7 @@ jobs:
           """
           if "signingConfigs {" not in s:
               s = s.replace("    buildTypes {", signing + "\n    buildTypes {", 1)
-          s = re.sub(r'(release\s*\\{)', r'\1\n            signingConfig signingConfigs.release', s, count=1)
+          s = re.sub(r'(release\s*\{)', r'\1\n            signingConfig signingConfigs.release', s, count=1)
           p.write_text(s)
           PY
           echo "KEYSTORE_FILE=$RUNNER_TEMP/arena-paintball-release.jks" >> "$GITHUB_ENV"
