@@ -504,7 +504,7 @@ function hitP(p,tm){if(P.inv>0||!P.alive)return;if(p)dust(p.x,p.z,5,TC[tm],p.y);
 function hitBot(b,p,team){b.alive=false;dust(p.x,p.z,6,TC[team],p.y);killFx(b,p);b.o.mk.rotation.x=-1.5;const bl=new T.Mesh(BG,BM[team]);bl.scale.setScalar(1.8);bl.position.copy(b.o.g.worldToLocal(p.clone()));b.o.g.add(bl);hud();if(!bots.some(x=>x.alive))end('Vitória! Você eliminou todo o time vermelho 🎉','win')}
 
 function startMatchPreparation(){
- if(prepTimer)clearInterval(prepTimer);prepActive=true;prepSeconds=10;
+ if(prepTimer)clearInterval(prepTimer);prepActive=true;prepSeconds=10;joy.x=joy.y=0;mFire=tFire=adsOn=false;jumpReq=false;
  const panel=$('matchPrep'),clock=$('prepClock');
  $('prepWeapons').querySelectorAll('[data-weapon]').forEach(b=>{
   b.classList.toggle('selected',Number(b.dataset.weapon)===sel);
@@ -607,14 +607,14 @@ addEventListener('keydown',e=>{keys[e.key.length>1?e.key:e.key.toLowerCase()]=tr
 addEventListener('keyup',e=>keys[e.key.length>1?e.key:e.key.toLowerCase()]=false);
 R.domElement.addEventListener('click',()=>{if(running&&!('ontouchstart' in window)&&R.domElement.requestPointerLock)R.domElement.requestPointerLock()});
 document.addEventListener('pointerlockchange',()=>mouseLocked=document.pointerLockElement===R.domElement);
-addEventListener('mousemove',e=>{if(!mouseLocked||!running)return;look(e.movementX*.4167,e.movementY*.5)});
-addEventListener('mousedown',e=>{if(!mouseLocked)return;if(e.button===0)mFire=true;if(e.button===2)adsOn=true});addEventListener('mouseup',e=>{if(e.button===0)mFire=false;if(e.button===2)adsOn=false});
+addEventListener('mousemove',e=>{if(!mouseLocked||!running||prepActive)return;look(e.movementX*.4167,e.movementY*.5)});
+addEventListener('mousedown',e=>{if(!mouseLocked||prepActive)return;if(e.button===0)mFire=true;if(e.button===2)adsOn=true});addEventListener('mouseup',e=>{if(e.button===0)mFire=false;if(e.button===2)adsOn=false});
 let jt=null,jo=null,lt=null,ll=null,ft=null,fp=null,at=null;const jb=$('jb'),jk=$('jk');const TP=c=>rot?{x:c.clientY,y:innerWidth-c.clientX}:{x:c.clientX,y:c.clientY};
-document.addEventListener('touchstart',e=>{if(!running)return;
+document.addEventListener('touchstart',e=>{if(!running||prepActive)return;
  for(const c of e.changedTouches){if(c.target.id==='fire'){tFire=true;ft=c.identifier;fp=TP(c)}else if(c.target.id==='ads'){adsOn=true;at=c.identifier}else if(c.target.id==='jump'){jumpReq=true}else if(c.target.id==='crh'){toggleCrouch()}else if(c.target.id==='prn'){toggleProne()}else if(c.target.id==='ex'){end('Você saiu da partida.')}
   else if(TP(c).x<AW()*.45&&TP(c).y>AH()*.4&&jt===null){jt=c.identifier;if(HL.mvp.v){jo={x:HL.mvp.x*AW(),y:HL.mvp.y*AH()}}else{jo=TP(c);jb.style.left=jo.x+'px';jb.style.top=jo.y+'px';jb.style.display='block'}}
   else if(lt===null){lt=c.identifier;ll=TP(c)}}e.preventDefault()},{passive:false});
-document.addEventListener('touchmove',e=>{if(!running)return;
+document.addEventListener('touchmove',e=>{if(!running||prepActive)return;
  for(const c of e.changedTouches){if(c.identifier===jt){const q=TP(c);const Rj=HL.mvp.v?55*HL.mvp.s:50;let dx=q.x-jo.x,dy=q.y-jo.y;const l=Math.hypot(dx,dy),k=l>Rj?Rj/l:1;dx*=k;dy*=k;joy.x=dx/Rj;joy.y=-dy/Rj;(HL.mvp.v?$('mk'):jk).style.transform=`translate(${dx}px,${dy}px)`}
   else if(c.identifier===lt){const q=TP(c);look(q.x-ll.x,q.y-ll.y);ll=q}else if(c.identifier===ft){const q=TP(c);look(q.x-fp.x,q.y-fp.y);fp=q}}e.preventDefault()},{passive:false});
 const tend=e=>{for(const c of e.changedTouches){if(c.identifier===jt){jt=null;joy.x=joy.y=0;jb.style.display='none';jk.style.transform='';$('mk').style.transform=''}if(c.identifier===lt)lt=null;if(c.identifier===at){at=null;adsOn=false}if(c.identifier===ft){ft=null;tFire=false}}};
