@@ -1075,7 +1075,8 @@ function clearMatchLoading(){
 }
 function startMatchLoading(){
  if(matchStartInProgress||running)return;
- matchStartInProgress=true;\n stopLobbyBeat();
+ matchStartInProgress=true;
+ stopLobbyBeat();
  const ld=$('ld'),bar=ld.querySelector('#lb i'),lt=$('lt'),btn=$('go'),continueBtn=$('continueLoad');
  clearMatchLoading();btn.disabled=true;btn.setAttribute('aria-busy','true');
  continueBtn.style.display='none';ld.classList.remove('rd');ld.style.display='flex';ld.style.zIndex='50';ld.style.pointerEvents='auto';
@@ -1261,7 +1262,8 @@ let last=performance.now(),fpsFrames=0,fpsLast=last;
  }
  btn.addEventListener('click',()=>{
   if(phase!==1||progress<100)return;
-  startLobbyBeat();\n  phase=2;progress=0;btn.style.display='none';bar.style.width='0%';
+  startLobbyBeat();
+  phase=2;progress=0;btn.style.display='none';bar.style.width='0%';
   ld.classList.remove('rd');lt.textContent='Carregando arena…';
   startProgress();
  });
