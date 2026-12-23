@@ -98,6 +98,13 @@ body.edit .sel{outline:3px dashed #ffd23f}
 @media(max-height:430px){.lobby-shell{grid-template-columns:120px minmax(0,1fr) 260px;grid-template-rows:48px minmax(0,1fr)}.lobby-nav{padding:10px 7px;gap:5px}.nav-btn{padding:8px}.lobby-panel{padding:12px 13px 8px}.lobby-panel h1{font-size:22px}.lobby-panel h2{font-size:19px}.stat-row{margin:9px 0}.stat-row div{padding:6px 3px}.loadout-note{margin:7px 0 9px;padding:7px}.skin-grid{gap:5px}.skin-card{padding:5px}.section-caption{margin:8px 0 5px}}
 @media(max-width:650px){.lobby-shell{grid-template-columns:100px minmax(0,1fr) 230px}.lobby-top{padding:0 12px}.lobby-panel{padding:12px}.nav-btn{gap:6px}.nav-btn span{font-size:9px}}
 
+
+/* Botão JOGA: mancha de tinta derramada, texto centralizado */
+#panel-home{height:100%;display:flex!important;align-items:center;justify-content:center;padding:0;margin:0}
+#panel-home #go{position:relative;display:grid;place-items:center;width:190px;height:170px;margin:0;padding:0;border:0;border-radius:0;background:#ff7417;color:#fff;font-size:25px;font-weight:1000;letter-spacing:1.5px;text-align:center;text-shadow:0 2px 2px rgba(120,35,0,.35);box-shadow:none;cursor:pointer;clip-path:polygon(49% 0%,58% 10%,68% 3%,73% 15%,87% 12%,86% 25%,100% 34%,91% 45%,98% 57%,84% 64%,88% 79%,72% 78%,65% 94%,54% 86%,43% 100%,35% 86%,20% 91%,19% 76%,4% 69%,13% 56%,0% 45%,13% 36%,7% 22%,24% 23%,29% 8%,41% 14%)}
+#panel-home #go:active{transform:scale(.96)}
+@media(max-width:650px){#panel-home #go{width:165px;height:150px;font-size:23px}}
+
 /* Arsenal: seleção separada do equipamento ativo */
 #ms.arsenal-grid{display:flex;flex-direction:column;gap:9px;margin:12px 0 10px}
 .arsenal-card{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;text-align:left;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.07);color:#fff}
@@ -124,12 +131,7 @@ body.edit .sel{outline:3px dashed #ffd23f}
   <div class="lobby-stage"><div class="stage-label">SEU OPERADOR</div><div class="stage-hint">PERSONALIZE SEU EQUIPAMENTO</div></div>
   <section class="lobby-panel">
    <div class="tab-panel active" id="panel-home">
-    <div class="eyebrow">PRONTO PARA O COMBATE?</div>
-    <h1>Entre na arena.</h1>
-    <p id="msg">Elimine os 4 jogadores vermelhos. Você tem 3 vidas.</p>
-    <div class="stat-row"><div><b>4</b><small>ADVERSÁRIOS</small></div><div><b>3</b><small>VIDAS</small></div><div><b>3D</b><small>ARENA</small></div></div>
-    <div class="loadout-note">✦ <span>Seu personagem e equipamento aparecem no centro. Personalize antes de jogar.</span></div>
-    <button id="go">JOGAR AGORA <span>➜</span></button>
+    <button id="go" aria-label="Jogar">JOGA</button>
    </div>
    <div class="tab-panel" id="panel-inventory">
     <div class="eyebrow">PERSONALIZAÇÃO</div><h2>Inventário</h2><p class="panel-subtitle">Escolha o uniforme do seu operador.</p>
