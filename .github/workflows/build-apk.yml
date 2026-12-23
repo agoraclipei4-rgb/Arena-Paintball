@@ -6,6 +6,7 @@ on:
     paths:
       - 'Paintball_3D_Animacoes_Melhoradas (1).html'
       - '.github/workflows/build-apk.yml'
+      - 'assets/jogador_paintball.glb'
 
 jobs:
   build:
@@ -43,6 +44,9 @@ jobs:
           npm install
           cp 'Paintball_3D_Animacoes_Melhoradas (1).html' www/index.html
           cp node_modules/three/build/three.min.js www/three.min.js
+          cp node_modules/three/examples/js/loaders/GLTFLoader.js www/GLTFLoader.js
+          mkdir -p www/assets
+          if [ -f assets/jogador_paintball.glb ]; then cp assets/jogador_paintball.glb www/assets/jogador_paintball.glb; fi
           npx cap add android
           npx cap sync android
 
