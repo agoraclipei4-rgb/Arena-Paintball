@@ -606,7 +606,7 @@ function makeChar(col,M,uni,paintColor){const g=new T.Group(),up=new T.Group();g
   const cap=new T.Mesh(new T.CylinderGeometry(.049,.049,.025,14),podCap);
   cap.position.set(side*.16,1.252,-.355);podPack.add(cap);
   gearBox(podPack,[.105,.018,.014],[side*.16,1.10,-.402],gearMetal);
-  if(side===1){reloadPod.add(pod.clone());reloadPod.add(cap.clone());podPack.remove(pod);podPack.remove(cap)}
+  if(side===1){const movingPod=pod.clone(),movingCap=cap.clone();movingPod.position.x=0;movingCap.position.x=0;reloadPod.add(movingPod);reloadPod.add(movingCap);podPack.remove(pod);podPack.remove(cap)}
  });
  podPack.add(reloadPod);reloadPod.position.set(.16,0,0);
  /* joelheiras reforçadas, sola e detalhes das botas */
