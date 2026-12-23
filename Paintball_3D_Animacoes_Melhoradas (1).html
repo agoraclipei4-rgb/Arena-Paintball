@@ -313,6 +313,7 @@ body.edit .sel{outline:3px dashed #ffd23f}
 #returnLobby{width:100%;padding:15px 18px;border:0;border-radius:12px;background:linear-gradient(100deg,#ff8a22,#e94b1b);color:#fff;font-size:15px;font-weight:900;letter-spacing:.8px}
 #returnLobby:active{transform:scale(.98)}
 
+.weapon-parts-title{margin:12px 0 7px;color:#8edcff;font-size:9px;font-weight:900;letter-spacing:1px}.weapon-parts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.weapon-part-color{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;padding:8px;border:1px solid rgba(85,190,255,.2);border-radius:8px;background:rgba(10,25,42,.7);color:#dceeff;font-size:9px;font-weight:800}.weapon-part-color input{width:34px;height:28px;padding:0;border:0;background:transparent}.weapon-part-color small{grid-column:1/-1;color:#7da6bf;font:8px ui-monospace,monospace}
 /* Arsenal em formato horizontal, com cards lado a lado */
 #ms.arsenal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px;max-height:min(54vh,360px);overflow-y:auto;padding:2px 3px 8px}
 #panel-arsenal{min-height:0}
@@ -454,7 +455,7 @@ body.edit .sel{outline:3px dashed #ffd23f}
     <div class="weapon-color-panel">
      <div class="weapon-color-head"><b>PERSONALIZAR COR DA ARMA</b><small id="weaponColorName">AZUL ELITE</small></div>
      <div id="weaponColorOptions" class="weapon-color-options"></div>
-     <div class="weapon-color-note">A cor escolhida será aplicada ao marcador equipado e salva no aparelho.</div>
+     <div class="weapon-color-note">Use uma cor geral ou personalize cada peça separadamente. As escolhas ficam salvas no aparelho.</div><div class="weapon-parts-title">PERSONALIZAÇÃO POR PEÇA</div><div id="weaponPartsOptions"></div>
     </div>
     <button class="panel-play" id="equipWeapon">EQUIPAR MARCADOR</button>
    </div>
@@ -596,7 +597,7 @@ const sg=(g,m,p,r,s)=>({g,m,p,r,s}),SP=(a,b,c,d,e,f,h)=>new T.SphereGeometry(a,b
 const MKM={};
 function makeMarker(M,paintColor){const g=new T.Group(),q=Math.PI/2,b=M.b;
  const base=MKM[M.n]||(MKM[M.n]=[stdM({color:0x1a1b1f,roughness:.45,metalness:.6}),stdM({color:0x30343b,roughness:.3,metalness:.9}),stdM({color:0x2c2d33,roughness:.5,metalness:.15}),stdM({color:M.h,roughness:.4,metalness:.2}),stdM({color:0x23252b,roughness:.4,metalness:.7})]);
- const mt=base.map(m=>m.clone());if(paintColor!==undefined&&paintColor!==null){[0,2,3].forEach(i=>mt[i].color.setHex(paintColor))}
+ const mt=base.map(m=>m.clone());if(paintColor!==undefined&&paintColor!==null){if(typeof paintColor==='object'){[0].forEach(i=>mt[i].color.setHex(paintColor.body??0x247cff));[1].forEach(i=>mt[i].color.setHex(paintColor.barrel??0x30343b));[2,3].forEach(i=>mt[i].color.setHex(paintColor.loader??0x2c2d33));[4].forEach(i=>mt[i].color.setHex(paintColor.cylinder??0x23252b))}else{[0,2,3].forEach(i=>mt[i].color.setHex(paintColor))}}
  g.add(mergeG([
   sg(BX(.07,.13,.34),0,[0,0,.1]),sg(BX(.055,.14,.075),0,[0,-.12,.06],[.2,0,0]),sg(BX(.02,.03,.09),1,[0,-.07,.12]),sg(BX(.03,.02,.28),1,[0,.075,.1]),
   sg(CY(.03,.03,.16,10),0,[0,.03,.34],[q,0,0]),sg(CY(.016,.016,b,8),1,[0,.03,.3+b/2],[q,0,0]),sg(CY(.024,.024,.06,8),1,[0,.03,.3+b],[q,0,0]),
@@ -779,7 +780,8 @@ const TC=[0x2a7fff,0xff3b3b],BG=new T.SphereGeometry(.07,8,6),BM=TC.map(c=>new T
 const P={team:0,hp:3,pos:new T.Vector3(),yaw:0,pitch:.05,cd:0,ammo:100,rl:0,inv:0,M:MODELS[0],o:null,alive:true};
 let uniColor=(()=>{try{const u=localStorage.getItem('pbuni');if(u)return parseInt(u.slice(1),16)}catch(x){}return 0x111114})();
 let weaponColor=(()=>{try{const c=localStorage.getItem('pbweaponcolor');if(c&&/^#[0-9a-f]{6}$/i.test(c))return parseInt(c.slice(1),16)}catch(x){}return 0x247cff})();
-P.weaponColor=weaponColor;
+let weaponPartColors=(()=>{const d={body:weaponColor,barrel:0x30343b,loader:0x2c2d33,cylinder:0x23252b};try{const s=JSON.parse(localStorage.getItem('pbweaponparts')||'null');if(s&&typeof s==='object')Object.keys(d).forEach(k=>{if(Number.isInteger(s[k])&&s[k]>=0&&s[k]<=0xffffff)d[k]=s[k]})}catch(x){}return d})();
+P.weaponColor=weaponPartColors;
 let bots=[],balls=[],splats=[],sel=1,arsenalChoice=1,prepChoice=-1,weaponLocked=false,running=false,prepActive=false,prepTimer=null,prepSeconds=25,t=0,mFire=false,tFire=false,mouseLocked=false,jumpReq=false,crouchOn=false,adsOn=false,sprintOn=false,slV=-1,ending=null;
 const keys={},joy={x:0,y:0},rc=new T.Raycaster();let leanLeft=false,leanRight=false;
 
@@ -911,7 +913,7 @@ function startMatchPreparation(){
  prepTimer=setInterval(()=>{prepSeconds=Math.max(0,prepSeconds-1);clock.textContent=prepSeconds;if(prepSeconds<=0){clearInterval(prepTimer);prepTimer=null;finishWeaponSelection(true)}},1000);
 }
 function reset(){matchSeconds=180;matchHudTick=0;if(victoryReturnTimer){clearTimeout(victoryReturnTimer);victoryReturnTimer=null}balls.forEach(b=>{S.remove(b.m)});balls=[];splats.forEach(s=>{S.remove(s);s.material.dispose()});splats=[];
- Object.assign(P,{M:MODELS[sel],weaponColor,reloadT:0,diveT:0,lean:0,leanTarget:0, hp:3,yaw:0,pitch:.05,ammo:100,rl:0,cd:0,inv:0,alive:true,y:0,vy:0,cr:0,ry:0,sm:0,gr:true,gt:0,jb:0,vt:null,pn:false,pz:0,sp:0,sw:false,sst:0,spr:0,imp:0,lq:0,vic:false,dk:0,vc:0,rlf:0,uni:uniColor,ac:0,vs:0,cmT:0,cm:false,by:0,spm:1,vel:new T.Vector3()});P.pos.set(0,0,-31);spawn(P,TC[0]);
+ Object.assign(P,{M:MODELS[sel],weaponColor:weaponPartColors,reloadT:0,diveT:0,lean:0,leanTarget:0, hp:3,yaw:0,pitch:.05,ammo:100,rl:0,cd:0,inv:0,alive:true,y:0,vy:0,cr:0,ry:0,sm:0,gr:true,gt:0,jb:0,vt:null,pn:false,pz:0,sp:0,sw:false,sst:0,spr:0,imp:0,lq:0,vic:false,dk:0,vc:0,rlf:0,uni:uniColor,ac:0,vs:0,cmT:0,cm:false,by:0,spm:1,vel:new T.Vector3()});P.pos.set(0,0,-31);spawn(P,TC[0]);
  bots.forEach(b=>S.remove(b.o.g));
  bots=Array.from({length:CFG.bots},(_,i)=>{const b={team:1,pos:new T.Vector3((i-(CFG.bots-1)/2)*(24/Math.max(1,CFG.bots-1)),0,31),yaw:Math.PI,alive:true,M:MODELS[i%3],cd:1+Math.random(),wp:null,wt:0,los:false,lt:0};spawn(b,ACC8[i%8]);return b});
  ksN=0;slowT=0;ending=null;if(PV.o)PV.o.g.visible=false;$('ex').style.display='block';crouchOn=false;adsOn=false;CAM.a=0;CAM.d=CFG.camDist;CAM.hy=1.6;CAM.x=P.pos.x;CAM.z=P.pos.z;CAM.ly=CAM.lv=CAM.roll=CAM.bs=CAM.fk=0;sprintOn=false;cam.fov=CFG.fov;cam.updateProjectionMatrix();$('crh').style.background='';running=true;hud();$('ov').style.display='none';$('cx').style.display='block';startMatchPreparation()}
@@ -1034,10 +1036,12 @@ function markerDrawing(color){return '<span class="marker-drawing" aria-hidden="
 function arsenalSync(){[...ms.children].forEach((b,i)=>{b.classList.toggle('on',i===arsenalChoice);b.classList.toggle('equipped',i===sel);const tag=b.querySelector('.arsenal-tag');if(tag)tag.textContent=i===sel?'EQUIPADA':(i===arsenalChoice?'SELECIONADA':'DISPONÍVEL')});$('arsenalStatus').textContent='Em uso: '+MODELS[sel].n+' · Selecionada: '+MODELS[arsenalChoice].n}
 MODELS.forEach((M,i)=>{const b=document.createElement('button');b.type='button';b.className='arsenal-card';b.innerHTML=markerDrawing('#'+M.h.toString(16).padStart(6,'0'))+'<span class="arsenal-info"><b>'+M.n+'</b><small>'+M.d+'</small><em class="arsenal-tag"></em></span>';b.onclick=()=>{arsenalChoice=i;arsenalSync()};ms.appendChild(b)});
 const weaponColorPresets=[['AZUL ELITE','#247cff'],['VERMELHO','#e53945'],['VERDE SELVA','#26965a'],['ROXO','#9257e8'],['DOURADO','#d9a52e'],['BRANCO','#e8edf2'],['PRETO','#17191f'],['CIANO','#00c8e8']];
-function setWeaponColor(hex,save=true){if(!/^#[0-9a-f]{6}$/i.test(hex))return;weaponColor=parseInt(hex.slice(1),16);if(save){try{localStorage.setItem('pbweaponcolor',hex.toLowerCase())}catch(e){}}const picker=$('weaponColorPicker');if(picker)picker.value=hex;const name=weaponColorPresets.find(p=>p[1].toLowerCase()===hex.toLowerCase());$('weaponColorName').textContent=name?name[0]:'PERSONALIZADA';[...$('weaponColorOptions').querySelectorAll('.weapon-color-swatch')].forEach(b=>b.classList.toggle('active',b.dataset.color.toLowerCase()===hex.toLowerCase()));pvBuild()}
+function applyWeaponPartColor(part,hex,save=true){if(!Object.prototype.hasOwnProperty.call(weaponPartColors,part)||!/^#[0-9a-f]{6}$/i.test(hex))return;weaponPartColors[part]=parseInt(hex.slice(1),16);if(save){try{localStorage.setItem('pbweaponparts',JSON.stringify(weaponPartColors))}catch(e){}}const input=$('weaponPart_'+part);if(input)input.value=hex;const label=$('weaponPartName_'+part);if(label)label.textContent=hex.toUpperCase();P.weaponColor=weaponPartColors;PV.weaponColor=weaponPartColors;pvBuild()}
+function setWeaponColor(hex,save=true){if(!/^#[0-9a-f]{6}$/i.test(hex))return;weaponColor=parseInt(hex.slice(1),16);Object.keys(weaponPartColors).forEach(k=>weaponPartColors[k]=weaponColor);if(save){try{localStorage.setItem('pbweaponcolor',hex.toLowerCase());localStorage.setItem('pbweaponparts',JSON.stringify(weaponPartColors))}catch(e){}}const picker=$('weaponColorPicker');if(picker)picker.value=hex;const name=weaponColorPresets.find(p=>p[1].toLowerCase()===hex.toLowerCase());$('weaponColorName').textContent=name?name[0]:'PERSONALIZADA';[...$('weaponColorOptions').querySelectorAll('.weapon-color-swatch')].forEach(b=>b.classList.toggle('active',b.dataset.color.toLowerCase()===hex.toLowerCase()));Object.keys(weaponPartColors).forEach(k=>{const input=$('weaponPart_'+k);if(input)input.value=hex;const label=$('weaponPartName_'+k);if(label)label.textContent=hex.toUpperCase()});P.weaponColor=weaponPartColors;PV.weaponColor=weaponPartColors;pvBuild()}
 weaponColorPresets.forEach(([name,color])=>{const b=document.createElement('button');b.type='button';b.className='weapon-color-swatch';b.title=name;b.setAttribute('aria-label','Cor '+name);b.dataset.color=color;b.style.background=color;b.onclick=()=>setWeaponColor(color);$('weaponColorOptions').appendChild(b)});
 const weaponPicker=document.createElement('input');weaponPicker.type='color';weaponPicker.id='weaponColorPicker';weaponPicker.className='weapon-color-custom';weaponPicker.value='#'+weaponColor.toString(16).padStart(6,'0');weaponPicker.title='Escolher outra cor';weaponPicker.setAttribute('aria-label','Escolher cor personalizada');weaponPicker.oninput=()=>setWeaponColor(weaponPicker.value);$('weaponColorOptions').appendChild(weaponPicker);
-$('equipWeapon').onclick=()=>{if(weaponLocked)return;sel=arsenalChoice;P.M=MODELS[sel];P.weaponColor=weaponColor;PV.weaponColor=weaponColor;arsenalSync();pvBuild();lobbyShow('home')};
+const partDefs=[['body','CORPO DO MARCADOR'],['barrel','CANO'],['loader','LOADER / ALIMENTADOR'],['cylinder','CILINDRO DE AR']];const partBox=document.createElement('div');partBox.className='weapon-parts-grid';partBox.innerHTML=partDefs.map(([k,n])=>'<label class="weapon-part-color"><span>'+n+'</span><input type="color" id="weaponPart_'+k+'" aria-label="Cor: '+n+'"><small id="weaponPartName_'+k+'"></small></label>').join('');$('weaponPartsOptions').appendChild(partBox);partDefs.forEach(([k])=>{const input=$('weaponPart_'+k);input.value='#'+weaponPartColors[k].toString(16).padStart(6,'0');$('weaponPartName_'+k).textContent=input.value.toUpperCase();input.oninput=()=>applyWeaponPartColor(k,input.value)});
+$('equipWeapon').onclick=()=>{if(weaponLocked)return;sel=arsenalChoice;P.M=MODELS[sel];P.weaponColor=weaponPartColors;PV.weaponColor=weaponPartColors;arsenalSync();pvBuild();lobbyShow('home')};
 
 function markerSilhouette(M,i){
  const body=i===0?'<path class="metal" d="M82 35h102q9 0 9 8v15q0 7-9 7H82z"/><path class="dark" d="M92 30h78v6H92z"/>':
@@ -1153,7 +1157,7 @@ function loadLobbyGLB(){
   }
  },undefined,error=>console.warn('GLB ainda não disponível; mantendo personagem atual.',error));
 }
-function pvBuild(){PV.M=MODELS[sel];PV.uni=uniColor;PV.weaponColor=weaponColor;PV.pos.set(0,0,0);PV.yaw=0;spawn(PV,TC[0]);PV.o.g.visible=!running&&!ending;PV.o.g.position.set(0,0,0);PV.o.g.scale.setScalar(1);loadLobbyGLB()}
+function pvBuild(){PV.M=MODELS[sel];PV.uni=uniColor;PV.weaponColor=weaponPartColors;PV.pos.set(0,0,0);PV.yaw=0;spawn(PV,TC[0]);PV.o.g.visible=!running&&!ending;PV.o.g.position.set(0,0,0);PV.o.g.scale.setScalar(1);loadLobbyGLB()}
 /* ===== Animacao idle do operador no lobby ===== */
 function animateLobbyCharacter(){
  if(!PV.o||!PV.o.g.visible||running||ending)return;
