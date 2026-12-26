@@ -890,17 +890,17 @@ function ol(m,k){const o=new T.Mesh(m.geometry,OLM);o.scale.setScalar(k||1.07);m
 let rot=false;const AW=()=>$('app').offsetWidth,AH=()=>$('app').offsetHeight;function rs(){rot=innerHeight>=innerWidth;const w=AW(),h=AH();R.setPixelRatio(renderScale);R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',rs);rs();
 
-const AX=22,AZ=36,PAL=[0x174b78,0x1c6c9e,0x263746,0x2ec4b6,0xe71d36,0xffbf69];
+const AX=30.8,AZ=50.4,PAL=[0x174b78,0x1c6c9e,0x263746,0x2ec4b6,0xe71d36,0xffbf69];
 const gr=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({color:0x315f32}));gr.rotation.x=-Math.PI/2;gr.position.y=-.02;S.add(gr);
 const fl=new T.Mesh(new T.PlaneGeometry(AX*2,AZ*2),new T.MeshLambertMaterial({color:0x4b9144}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
 const stripeMat=new T.MeshBasicMaterial({color:0xe9f0e6});
 function fieldStripe(x,z,w,d){const q=new T.Mesh(new T.BoxGeometry(w,.025,d),stripeMat);q.position.set(x,.025,z);S.add(q)}
 fieldStripe(0,0,AX*2,.12);fieldStripe(-AX,0,.12,AZ*2);fieldStripe(AX,0,.12,AZ*2);fieldStripe(0,-AZ,AX*2,.12);fieldStripe(0,AZ,AX*2,.12);
 const endRed=new T.MeshBasicMaterial({color:0xd83b45}),endBlue=new T.MeshBasicMaterial({color:0x2588ed});
-[-1,1].forEach(side=>{const pad=new T.Mesh(new T.PlaneGeometry(AX*2,5),side<0?endBlue:endRed);pad.rotation.x=-Math.PI/2;pad.position.set(0,.018,side*31.5);S.add(pad)});
+[-1,1].forEach(side=>{const pad=new T.Mesh(new T.PlaneGeometry(AX*2,5),side<0?endBlue:endRed);pad.rotation.x=-Math.PI/2;pad.position.set(0,.018,side*(AZ-4.5));S.add(pad)});
 const nm=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.12,side:T.DoubleSide});
 [[0,-AZ,AX*2,0],[0,AZ,AX*2,0],[-AX,0,AZ*2,1],[AX,0,AZ*2,1]].forEach(([x,z,w,r])=>{const n=new T.Mesh(new T.PlaneGeometry(w,5),nm);n.position.set(x,2.5,z);if(r)n.rotation.y=Math.PI/2;S.add(n)});
-for(let i=0;i<26;i++){const a=i/26*Math.PI*2,tr=new T.Mesh(new T.ConeGeometry(3,9,7),new T.MeshLambertMaterial({color:0x28552f}));tr.position.set(Math.cos(a)*48,4.5,Math.sin(a)*58);S.add(tr)}
+for(let i=0;i<26;i++){const a=i/26*Math.PI*2,tr=new T.Mesh(new T.ConeGeometry(3,9,7),new T.MeshLambertMaterial({color:0x28552f}));tr.position.set(Math.cos(a)*(AX+15),4.5,Math.sin(a)*(AZ+15));S.add(tr)}
 const boxes=[],obsM=[];
 const bunkerMat=[0x174b78,0x1e5d91,0x263746,0x245b70].map(c=>toon(c)),accentMat=toon(0xdce7ec);
 function addBunker(x,z,type,rot=0){
@@ -913,7 +913,7 @@ function addBunker(x,z,type,rot=0){
  else{hw=1.75;hd=1.15;h=2.4;add(new T.CylinderGeometry(.68,.78,2.25,12),bunkerMat[0],-.88,1.12,0);add(new T.CylinderGeometry(.68,.78,2.25,12),bunkerMat[1],.88,1.12,0);add(new T.CylinderGeometry(.68,.68,.16,12),accentMat,0,2.12,0,2.65,1,1);add(new T.BoxGeometry(2.1,.12,.12),accentMat,0,1.5,0)}
  S.add(g);boxes.push({x,z,hw,hd,h,y0:0});
 }
-[[-12,-13,'snake',0],[12,13,'snake',0],[-7,-19,'dorito',0],[7,19,'dorito',Math.PI],[7,-19,'dorito',0],[-7,19,'dorito',Math.PI],[0,-10,'can',0],[0,10,'can',0],[-15,-3,'can',0],[15,3,'can',0],[-13,14,'snake',0],[13,-14,'snake',0],[-16,-24,'dorito',0],[16,24,'dorito',Math.PI],[0,0,'temple',0]].forEach(v=>addBunker(...v));
+[[-16.8,-18.2,'snake',0],[16.8,18.2,'snake',0],[-9.8,-26.6,'dorito',0],[9.8,26.6,'dorito',Math.PI],[9.8,-26.6,'dorito',0],[-9.8,26.6,'dorito',Math.PI],[0,-14,'can',0],[0,14,'can',0],[-21,-4.2,'can',0],[21,4.2,'can',0],[-18.2,19.6,'snake',0],[18.2,-19.6,'snake',0],[-22.4,-33.6,'dorito',0],[22.4,33.6,'dorito',Math.PI],[0,0,'temple',0]].forEach(v=>addBunker(...v));
 /* Marcadores de paintball (3 modelos) */
 const MODELS=[
  {n:"TIPPMANN 98 CUSTOM",d:"3.1 lbs · Inline Blowback · Semi · 8 BPS",peso:"3.1 lbs",operacao:"Inline Blowback",modo:"Semi",cadencia:"8 BPS",estilo:"MECANICO",b:.5,rate:.14,sp:.012,v:58,h:0x78c86e,c:0x2b2b2b},
