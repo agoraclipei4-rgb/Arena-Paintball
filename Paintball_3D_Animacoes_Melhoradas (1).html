@@ -659,7 +659,7 @@ body.edit .sel{outline:3px dashed #ffd23f}
 const T=THREE,$=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a);
 if('ontouchstart' in window)document.body.classList.add('touch');
 /* ===== PARAMETROS AJUSTAVEIS ===== */
-const CFG={walk:6.4,accel:20,decel:24,turn:18,airCtl:.7,sprintMul:1.45,sprintKick:2.2,cornerBoost:.9,fovSprint:8,fovKick:4,camLag:26,bots:4,shadows:true,
+const CFG={walk:8.1,accel:30,decel:28,turn:23,airCtl:.82,sprintMul:1.68,sprintKick:3.1,cornerBoost:1.15,fovSprint:12,fovKick:5.5,camLag:30,bots:4,shadows:true,
  jumpV:6.8,grav:20,coyote:.12,buf:.15,crouchSpd:.5,crouchRate:12,standH:2.15,crouchH:1.2,
  stepH:.35,autoH:.75,vaultH:.95,mantleMax:1.8,vaultReach:.9,vaultThick:2.4,vaultT:.4,mantleT:.5,
  fov:70,fovADS:48,camDist:4.8,camDistADS:2.7,shoulder:.9,camFollow:14,adsSpeed:10,
@@ -1187,16 +1187,16 @@ function update(dt){
  const sv=Math.round(P.sp*55)/100;if(sv!==slV){slV=sv;$('sl').style.opacity=sv}
  const aimPt=()=>{rc.set(o,d);rc.far=80;const hh=rc.intersectObjects([...obsM,...bots.filter(b=>b.alive).map(b=>b.o.g)],true);return hh.length?hh[0].point:o.clone().addScaledVector(d,80)};
   if(P.rl>0){P.rl=Math.max(0,P.rl-dt);P.reloadT=1.6-P.rl;if(P.rl<=0){P.ammo=100;P.reloadT=0;hud()}}
- if(firing&&P.cd<=0&&P.ammo>0&&P.rl<=0){shoot(P,aimPt());P.cd=P.M.rate;P.ammo--;if(!P.ammo){P.rl=1.6;P.reloadT=0;sfx('reload',.8,0,1)}hud()}
+ if(firing&&P.cd<=0&&P.ammo>0&&P.rl<=0){shoot(P,aimPt());P.cd=P.M.rate*.78;P.ammo--;if(!P.ammo){P.rl=1.6;P.reloadT=0;sfx('reload',.8,0,1)}hud()}
  for(const b of bots){if(!b.alive)continue;b.wt-=dt;b.lt-=dt;b.cd-=dt;b.st=(b.st||0)-dt;
-  if(b.lt<=0){b.lt=.25;b.los=P.alive&&los(b)}
+  if(b.lt<=0){b.lt=.16;b.los=P.alive&&los(b)}
   const dp=P.pos.clone().sub(b.pos);dp.y=0;const dist=dp.length();
   if(b.los&&dist<38){if(b.st<=0){b.st=rnd(1.0,2.0);b.side=Math.random()<.5?-1:1}const away=dp.clone().normalize(),flank=new T.Vector3(-dp.z,0,dp.x).normalize().multiplyScalar((b.side||1)*(b.role===1?7:rnd(3.5,5.5)));if(dist<8.5){b.wp=b.pos.clone().addScaledVector(away,-6).add(flank.multiplyScalar(.35));b.retreating=true}else if(b.role===2){b.wp=b.pos.clone().addScaledVector(away,-5).add(flank.multiplyScalar(.45));b.retreating=false}else{b.wp=P.pos.clone().add(flank).addScaledVector(away,-(b.role===0?7:10));b.retreating=false}b.wp.y=0;b.wp.x=Math.max(-18,Math.min(18,b.wp.x));b.wp.z=Math.max(-31,Math.min(31,b.wp.z));}
   else if(!b.wp||b.wt<=0||b.pos.distanceTo(b.wp)<1){b.wp=new T.Vector3(rnd(-18,18),0,rnd(-8,32));b.wt=rnd(2,5);b.retreating=false}
   const mv=b.wp.clone().sub(b.pos);mv.y=0;if(mv.lengthSq()>.001)mv.normalize();
-  b.pos.addScaledVector(mv,(b.los?(b.retreating?3.5:b.role===0?3.2:2.8):4)*dt);collide(b.pos,b.y,EH(b));
+  b.pos.addScaledVector(mv,(b.los?(b.retreating?4.6:b.role===0?4.5:3.9):4.8)*dt);collide(b.pos,b.y,EH(b));
   b.yaw=b.los?Math.atan2(dp.x,dp.z):Math.atan2(mv.x,mv.z);
-  if(b.los&&b.cd<=0&&dist<55){b.cd=rnd(b.role===0?.32:.48,b.role===0?.72:1.05);const tg=P.pos.clone();tg.y=1.2+P.y-.4*P.cr-.8*(P.pz||0);const e=.42+dist*.028+(b.role===1?.12:0);tg.x+=rnd(-e,e);tg.y+=rnd(-e,e)*.5;tg.z+=rnd(-e,e);shoot(b,tg)}
+  if(b.los&&b.cd<=0&&dist<55){b.cd=rnd(b.role===0?.24:.34,b.role===0?.52:.72);const tg=P.pos.clone();tg.y=1.2+P.y-.4*P.cr-.8*(P.pz||0);const e=.42+dist*.028+(b.role===1?.12:0);tg.x+=rnd(-e,e);tg.y+=rnd(-e,e)*.5;tg.z+=rnd(-e,e);shoot(b,tg)}
   b.jc=(b.jc||rnd(2,5))-dt;b.cw=(b.cw||0)-dt;if(b.cw<=0){b.cw=rnd(1,2.5);b.cs=b.los&&Math.random()<.5}let bj=false;if(b.jc<=0){bj=true;b.jc=rnd(2.5,6)}phys(b,dt,bj,b.cs);b.cm=b.los;sync(b,b.los?.55:1,dt)}
  bots.forEach(b=>{if(!b.alive){phys(b,dt,0,0);sync(b,0,dt)}});
  ballStep(dt)}
@@ -1344,7 +1344,7 @@ $('saveSensitivity').onclick=()=>{CFG.sens=Number($('sensRange').value);CFG.sens
 function toggleSound(){SND.on=!SND.on;const label=SND.on?'♫ SOM: LIGADO':'♫ SOM: DESLIGADO';$('settingsSound').textContent=label;if(SND.on){if(!running&&!matchStartInProgress&&!prepActive)startLobbyBeat()}else stopLobbyBeat();try{localStorage.setItem('pbsnd',SND.on?'1':'0')}catch(x){}}
 $('settingsSound').textContent=SND.on?'♫ SOM: LIGADO':'♫ SOM: DESLIGADO';$('settingsSound').onclick=toggleSound;
 /* Perfis gráficos: persistentes e ajustáveis no Android */
-const QUALITY={low:{label:'DESEMPENHO',touch:.82,desktop:1.05,shadows:false},balanced:{label:'EQUILIBRADO',touch:1.05,desktop:1.35,shadows:!IS_TOUCH},high:{label:'QUALIDADE',touch:1.28,desktop:1.7,shadows:true}};
+const QUALITY={low:{label:'DESEMPENHO',touch:.82,desktop:1.05,shadows:false},balanced:{label:'EQUILIBRADO',touch:.9,desktop:1.25,shadows:false},high:{label:'QUALIDADE',touch:1.28,desktop:1.7,shadows:true}};
 function setQuality(mode,save){
  const q=QUALITY[mode]||QUALITY.balanced;
  renderScaleMax=Math.min(devicePixelRatio,IS_TOUCH?q.touch:q.desktop);
@@ -1354,7 +1354,7 @@ function setQuality(mode,save){
  document.querySelectorAll('.quality-btn').forEach(b=>{const active=b.dataset.quality===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false')});
  if(save){try{localStorage.setItem('pbquality',mode)}catch(e){}}
 }
-const savedQuality=(()=>{try{return localStorage.getItem('pbquality')||'balanced'}catch(e){return 'balanced'}})();
+const savedQuality=(()=>{try{return localStorage.getItem('pbquality')|| (IS_TOUCH?'low':'balanced')}catch(e){return IS_TOUCH?'low':'balanced'}})();
 document.querySelectorAll('.quality-btn').forEach(b=>b.addEventListener('click',()=>setQuality(b.dataset.quality,true)));
 setQuality(savedQuality,false);
 $('shopInventory').onclick=()=>lobbyShow('inventory');
