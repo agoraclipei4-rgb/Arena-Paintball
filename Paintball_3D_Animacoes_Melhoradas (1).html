@@ -931,20 +931,21 @@ function sync(e,mv,dt){const o=e.o,g=o.g,L=o.legs,ex=a=>1-Math.exp(-a*dt);
  /* pernas: IK de 2 ossos (agachar) + passada + joelho dobrando na corrida */
  e.hb=(e.hb||0)+(((air?0:.035*sa*Math.abs(Math.cos(e.ph)))*(1-pl))-(e.hb||0))*ex(30);const hipY=RIG.HIP*ls-e.hb,Ra=RIG.A,Rb=RIG.B,hh=Math.min(hipY,Ra+Rb-.002),th0=Math.acos(Math.max(-1,Math.min(1,(Ra*Ra+hh*hh-Rb*Rb)/(2*Ra*hh)))),fx0=Math.PI-Math.acos(Math.max(-1,Math.min(1,(Ra*Ra+Rb*Rb-hh*hh)/(2*Ra*Rb))));
  L.forEach((l,i)=>{const kn=l.userData.kn;l.position.y=hipY;
-  const swing=(i?-sw:sw)*.58*sa*(1-.25*crs),kb=(Math.max(0,i?Math.cos(e.ph):-Math.cos(e.ph))*.82+.08)*sa;
+  const swing=(i?-sw:sw)*.68*sa*(1-.25*crs),kb=(Math.max(0,i?Math.cos(e.ph):-Math.cos(e.ph))*.95+.10)*sa;
   const aT=(i?.42:-.72)-e.vs*.42+vyn*(i?-.2:.2)+crs*(i?-.16:.22),aK=(i?.42:.92)*(1-.55*Math.max(0,-vyn))+crs*(i?.42:.72),ua=air&&pl<.5;
   const tT=ua?aT:(-th0+swing)*(1-pl)+dv*(i?.16:-.08)+crs*(1-pl)*(i?-.16:-.58),tK=ua?aK:(fx0+kb)*(1-pl)+crs*(1-pl)*(i?.38:1.02);
   l.rotation.x+=(tT-l.rotation.x)*ex(24);kn.rotation.x+=(tK-kn.rotation.x)*ex(24)});
  const up=o.up;
- up.rotation.x+=((((.14*sa+.12*(e.spr||0)-.18*crs-.07*e.rc-(air?.08:0)+.3*e.vs+.35*(e.lq||0))*(1-pl))-.1*e.rlf)-up.rotation.x)*ex(24);
+ up.rotation.x+=((((.19*sa+.19*(e.spr||0)-.20*crs-.07*e.rc-(air?.10:0)+.3*e.vs+.35*(e.lq||0))*(1-pl))-.1*e.rlf)-up.rotation.x)*ex(24);
  e.lean=(e.lean||0)+(((e.leanTarget||0)-(e.lean||0))*ex(13));
- up.rotation.z+=((sw*.05*sa*(1-ac*.6)+e.lean*.38)-up.rotation.z)*ex(24);
+ up.rotation.z+=((sw*.065*sa*(1-ac*.6)+e.lean*.38)-up.rotation.z)*ex(24);
+ up.rotation.y+=((-sw*.028*sa*(1-ac*.7))-up.rotation.y)*ex(18);
  {const th=up.rotation.x,ph=up.rotation.z,h=RIG.HIP,cp=Math.cos(ph);up.position.set(h*Math.sin(ph)+e.lean*.105,hipY-h*cp*Math.cos(th),-h*cp*Math.sin(th))}
  /* bracos: andar/correr, combate, recarga, queda, vitoria, eliminacao */
  const pr=e.pr||0,acE=Math.max(ac,pz),reloadPose=Math.max(0,Math.min(1,(e.reloadT||0)/1.6)),PP=Math.PI+.3,A1=[-.02-pr*.8,-1.17-pr*.8],A2=[-1.66,-.15],AZ=[-.35,.8];
  o.arms.forEach((a,i)=>{
-  let r1=(1-acE)*((i?-1:1)*sw*.46*sa*(1+.25*(e.spr||0))-e.vs*.72+crs*(i?-.08:.12))+acE*((A1[i]+e.rc*.12)*(1-pz)+PP*pz),
-   r2=(1-acE)*(-.42-.16*s-e.vs*.28-crs*.18)+acE*(A2[i]*(1-pz)+(i?-.2:-.4)*pz),
+  let r1=(1-acE)*((i?-1:1)*sw*.60*sa*(1+.32*(e.spr||0))-e.vs*.72+crs*(i?-.08:.12))+acE*((A1[i]+e.rc*.12)*(1-pz)+PP*pz),
+   r2=(1-acE)*(-.34-.24*s-e.vs*.30-crs*.20+Math.max(0,(i?-1:1)*sw)*.12*sa)+acE*(A2[i]*(1-pz)+(i?-.2:-.4)*pz),
    rz=(1-acE)*(i?-.08:.08)+acE*(AZ[i]*(1-pz)+(i?.45:-.3)*pz);
   if(i===1){r1+=(-1.55-r1)*e.rlf*.5;r2+=(-1.2-r2)*e.rlf*.6;rz+=(.3-rz)*e.rlf*.5}
   /* mão direita vai à parte traseira da cintura, retira um pod e volta ao marcador */
@@ -959,7 +960,7 @@ function sync(e,mv,dt){const o=e.o,g=o.g,L=o.legs,ex=a=>1-Math.exp(-a*dt);
   r1+=(-2.2-r1)*dke;rz+=((i?-1:1)*.7-rz)*dke;r2+=(-.3-r2)*dke;
   a.sh.rotation.x+=(r1-a.sh.rotation.x)*ex(22);a.el.rotation.x+=(r2-a.el.rotation.x)*ex(22);a.sh.rotation.z+=(rz-a.sh.rotation.z)*ex(22)});
  /* marcador: pose, balanco, recarga, coice e clarao */
- const mkT=1.1*(1-acE)-acE*pr-pz*1.45+Math.cos(e.ph)*.04*sa+.5*e.rlf;
+ const mkT=1.1*(1-acE)-acE*pr-pz*1.45+Math.cos(e.ph)*.055*sa+.5*e.rlf;
  o.mk.rotation.x+=(mkT-o.mk.rotation.x)*ex(40);o.mk.rotation.z=.5*e.rlf;
  o.mk.position.set(.36-.24*acE+Math.sin(e.ph)*.014*sa-.04*e.rlf,1.05+.37*acE+(Math.abs(sw)*.03-.015)*sa+.05*e.rlf,(.1+.16*acE-.09*e.rc)*(1-pz)-.02*pz);
  /* pod acompanha a mão: sai do suporte traseiro, vem para a frente e é consumido na recarga */
