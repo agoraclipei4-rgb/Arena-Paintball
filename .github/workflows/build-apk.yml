@@ -25,9 +25,18 @@ jobs:
               raise SystemExit('Nenhum script JavaScript encontrado')
           Path('/tmp/arena-inline.js').write_text('\n'.join(scripts))
           # Auditoria estrutural: IDs únicos e seletores literais existentes.
-          ids = re.findall(r'\\bid=["\\']([^"\\']+)["\\']', html)
+          from html.parser import HTMLParser
+          class IdParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+              def handle_starttag(self, tag, attrs):
+                  self.ids.extend(value for key, value in attrs if key == 'id' and value)
+          parser = IdParser()
+          parser.feed(html)
+          ids = parser.ids
           duplicates = sorted({item for item in ids if ids.count(item) > 1})
-          refs = set(re.findall(r"\\$\\(['\\"]([^'\\"]+)['\\"]\\)", html))
+          refs = set(re.findall(r"\\$\\(['\"]([^'\"]+)['\"]\\)", html))
           missing = sorted(refs - set(ids))
           if duplicates:
               raise SystemExit('IDs HTML duplicados: ' + ', '.join(duplicates))
