@@ -36,7 +36,7 @@ jobs:
           parser.feed(html)
           ids = parser.ids
           duplicates = sorted({item for item in ids if ids.count(item) > 1})
-          refs = set(re.findall(r"\\$\\(['\"]([^'\"]+)['\"]\\)", html))
+          refs = set(re.findall(r"\$\(['\"]([^'\"]+)['\"]\)", html))
           missing = sorted(refs - set(ids))
           if duplicates:
               raise SystemExit('IDs HTML duplicados: ' + ', '.join(duplicates))
