@@ -24,6 +24,18 @@ jobs:
           if not scripts:
               raise SystemExit('Nenhum script JavaScript encontrado')
           Path('/tmp/arena-inline.js').write_text('\n'.join(scripts))
+          # Auditoria estrutural: IDs únicos e seletores literais existentes.
+          ids = re.findall(r'\\bid=["\\']([^"\\']+)["\\']', html)
+          duplicates = sorted({item for item in ids if ids.count(item) > 1})
+          refs = set(re.findall(r"\\$\\(['\\"]([^'\\"]+)['\\"]\\)", html))
+          missing = sorted(refs - set(ids))
+          if duplicates:
+              raise SystemExit('IDs HTML duplicados: ' + ', '.join(duplicates))
+          if missing:
+              raise SystemExit('Seletores sem elemento HTML: ' + ', '.join(missing))
+          if 'name="viewport"' not in html or 'lang="pt-BR"' not in html:
+              raise SystemExit('Configuração básica de página mobile/idioma ausente')
+          print(f'Auditoria HTML OK: {len(ids)} IDs únicos; {len(refs)} seletores verificados.')
           PY
           node --check /tmp/arena-inline.js
 
